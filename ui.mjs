@@ -1,67 +1,69 @@
-const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const paneStack = document.querySelector('.pane-stack');
 const durations = getComputedStyle(document.documentElement);
 const enter = parseInt(durations.getPropertyValue('--enter'), 10);
 const leave = parseInt(durations.getPropertyValue('--leave'), 10);
 const ease = durations.getPropertyValue('--ease').trim();
-let selected = 0;
-let pending;
 
-function activate(next) {
-  if (selected === next) return;
-  pending?.cancel();
-  const previous = selected;
-  selected = next;
-  tabs[0].parentElement.style.setProperty('--selection', next);
-  tabs.forEach((tab, index) => {
-    tab.setAttribute('aria-selected', String(index === next));
-    tab.tabIndex = index === next ? 0 : -1;
-  });
-  panels[previous].inert = true;
-  const show = () => {
-    panels.forEach((panel, index) => {
-      panel.hidden = index !== next;
-      panel.inert = index !== next;
-    });
-    paneStack.scrollTop = 0;
-    if (!reducedMotion.matches) {
-      pending = panels[next].animate(
-        [{ opacity: 0, transform: 'translateY(6px) scale(.99)' }, { opacity: 1, transform: 'none' }],
-        { duration: enter, easing: ease }
-      );
-    }
-  };
-  if (reducedMotion.matches || panels[previous].hidden) {
-    show();
+const disclosures = Array.from(document.querySelectorAll('[data-stage-trigger]'), trigger => ({
+  trigger,
+  panel: document.getElementById(trigger.getAttribute('aria-controls'))
+}));
+const disclosureOffset = 'translateY(-6px)';
+let opened;
+function closeDisclosure({restoreFocus = false, animate = true} = {}) {
+  if (!opened) return;
+  const item = opened;
+  opened = undefined;
+  item.animation?.cancel();
+  item.trigger.setAttribute('aria-expanded','false');
+  item.panel.inert = true;
+  if (restoreFocus) item.trigger.focus();
+  if (!animate || reducedMotion.matches) {
+    item.panel.hidden = true;
     return;
   }
-  pending = panels[previous].animate(
-    [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-4px) scale(.99)' }],
-    { duration: leave, easing: ease }
+  item.animation = item.panel.animate(
+    [{opacity:1,transform:'none'},{opacity:0,transform:disclosureOffset}],
+    {duration:leave,easing:ease}
   );
-  pending.onfinish = show;
+  item.animation.onfinish = () => { item.panel.hidden = true; };
 }
-
-tabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => activate(index));
-  tab.addEventListener('keydown', event => {
-    let next;
-    switch (event.key) {
-      case 'ArrowRight': next = (index + 1) % tabs.length; break;
-      case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
-      case 'Home': next = 0; break;
-      case 'End': next = tabs.length - 1; break;
-      default: return;
+for (const item of disclosures) {
+  const {trigger,panel} = item;
+  trigger.addEventListener('click', () => {
+    if (opened === item) {
+      closeDisclosure();
+      return;
     }
-    event.preventDefault();
-    tabs[next].focus();
-    activate(next);
+    closeDisclosure({animate:false});
+    const closing = disclosures.find(other => other !== item && !other.panel.hidden);
+    if (closing) {
+      closing.animation?.cancel();
+      closing.panel.hidden = true;
+    }
+    item.animation?.cancel();
+    opened = item;
+    panel.hidden = false;
+    panel.inert = false;
+    trigger.setAttribute('aria-expanded','true');
+    if (reducedMotion.matches) return;
+    item.animation = panel.animate(
+      [{opacity:0,transform:disclosureOffset},{opacity:1,transform:'none'}],
+      {duration:enter,easing:ease}
+    );
   });
+  panel.addEventListener('click',event => {
+    if (event.target.closest('[data-dock-close],[data-view]')) closeDisclosure({restoreFocus:true});
+  });
+}
+document.addEventListener('pointerdown',event => {
+  if (opened && !opened.panel.contains(event.target) && !disclosures.some(({trigger})=>trigger.contains(event.target))) {
+    closeDisclosure();
+  }
 });
-
-
+document.addEventListener('keydown',event => {
+  if (event.key==='Escape' && opened) closeDisclosure({restoreFocus:true});
+});
 
 
 const archive = document.querySelector('#archive-frame');
@@ -70,20 +72,21 @@ if (archive) {
   const links = Array.from(document.querySelectorAll('.workspaces a'));
   const archiveURL = new URL('./assembly/?embed=1',location.href);
   let key, frameReady = false;
-  const readWorkspace = () => new URLSearchParams(location.search).get('workspace') === 'assembly';
-  let assembly = readWorkspace();
+  const readWorkspace = () => new URLSearchParams(location.search).get('workspace');
+  let workspace = readWorkspace();
   function renderWorkspace() {
     links.forEach((link,index) => {
-      if (Boolean(index) === assembly) link.setAttribute('aria-current','page');
+      if (Boolean(index) === Boolean(workspace)) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     });
     if (!key) return;
-    line.hidden=assembly;
-    archive.hidden=!assembly;
-    if (assembly && !archive.hasAttribute('src')) archive.src=archiveURL.href;
-    if (!assembly) document.dispatchEvent(new Event('preview-line'));
-    document.querySelectorAll('[data-dock]').forEach(dock => { dock.hidden=true; });
-    document.querySelectorAll('[data-dock-trigger]').forEach(trigger => trigger.setAttribute('aria-expanded','false'));
+    closeDisclosure({animate:false});
+    const historyMode=workspace==='history';
+    line.hidden=historyMode;
+    archive.hidden=!historyMode;
+    document.querySelector('#assembly-tools').hidden=workspace!=='assembly';
+    if(historyMode&&!archive.hasAttribute('src')) archive.src=archiveURL.href;
+    if(!historyMode) document.dispatchEvent(new CustomEvent('preview-line',{detail:workspace}));
   }
   function share() {
     if (key && frameReady) archive.contentWindow.postMessage({type:'preview-session',key},archiveURL.origin);
@@ -98,36 +101,22 @@ if (archive) {
     frameReady=true;
     share();
   });
-  links.forEach((link,index) => link.addEventListener('click',event => {
-    if(event.button!==0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  function navigate(event,destination) {
+    if(event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
     event.preventDefault();
-    assembly=Boolean(index);
+    workspace=destination;
     const url=new URL(location.href);
-    if (assembly) url.searchParams.set('workspace','assembly');
+    if(workspace) url.searchParams.set('workspace',workspace);
     else url.searchParams.delete('workspace');
     if(url.href!==location.href) history.pushState(null,'',url);
     renderWorkspace();
-  }));
-  window.addEventListener('popstate',()=>{assembly=readWorkspace();renderWorkspace();});
+  }
+  links.forEach((link,index)=>link.addEventListener('click',event=>navigate(event,index===1?'assembly':null)));
+  document.querySelector('#history-entry').addEventListener('click',event=>navigate(event,'history'));
+  window.addEventListener('popstate',()=>{workspace=readWorkspace();renderWorkspace();});
   renderWorkspace();
 }
 
-const trigger = document.querySelector('[data-dock-trigger]');
-const dock = document.querySelector('[data-dock]');
-if(trigger && dock) {
-  const setOpen=open=>{
-    dock.hidden=!open;
-    trigger.setAttribute('aria-expanded',String(open));
-  };
-  trigger.addEventListener('click',()=>setOpen(dock.hidden));
-  dock.querySelector('[data-dock-close]').addEventListener('click',()=>{setOpen(false);trigger.focus();});
-  document.addEventListener('pointerdown',event=>{
-    if(!dock.hidden && !dock.contains(event.target) && !trigger.contains(event.target)) setOpen(false);
-  });
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape' && !dock.hidden){setOpen(false);trigger.focus();}
-  });
-}
 const details = document.querySelector('.line-settings');
 if (details) {
   let closing;
@@ -142,3 +131,4 @@ if (details) {
     closing.onfinish = () => { details.open = false; closing = undefined; };
   });
 }
+

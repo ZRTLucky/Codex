@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>收放线 · 水滴轮 3D 预览</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=ui386">
-  <link rel="stylesheet" href="./motion.css?v=ui386">
+  <link rel="stylesheet" href="./style.css?v=phone388a">
+  <link rel="stylesheet" href="./motion.css?v=phone388a">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: https://raw.githubusercontent.com https://*.github.io; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 </head>
@@ -58,73 +58,27 @@
   <rect x="3" y="10" width="18" height="12" rx="2" />
   <path d="M7 10V7a5 5 0 0 1 10 0v3" />
 </svg>锁定</button></div></header>
-<section id="gate" aria-label="解锁预览"><span class="eyebrow">386 · 槽面走线</span><h1 id="title">收放线预览</h1><p id="note">输入访问密码后查看模型。</p><form id="unlock-form" autocomplete="off"><label for="access-key">访问密码或密钥</label><div class="unlock-row"><input id="access-key" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" required><button class="primary" id="unlock" type="submit">解锁预览</button></div><label class="remember-choice"><input id="remember-device" type="checkbox">记住此设备</label></form><p id="auth-status" role="status">等待解锁</p><button id="forget-device" type="button" hidden>忘记此设备</button></section>
+<section id="gate" aria-label="解锁预览"><span class="eyebrow">388A · 小头轴承座</span><h1 id="title">收放线预览</h1><p id="note">输入访问密码后查看模型。</p><form id="unlock-form" autocomplete="off"><label for="access-key">访问密码或密钥</label><div class="unlock-row"><input id="access-key" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" required><button class="primary" id="unlock" type="submit">解锁预览</button></div><label class="remember-choice"><input id="remember-device" type="checkbox">记住此设备</label></form><p id="auth-status" role="status">等待解锁</p><button id="forget-device" type="button" hidden>忘记此设备</button></section>
 <div id="preview" class="preview-shell" hidden>
-<main class="workbench"><div class="tool-tabs" role="tablist" aria-label="收放线工具"><button type="button" role="tab" id="tab-operation" aria-controls="pane-operation" aria-selected="true" tabindex="0"><svg aria-hidden="true" focusable="false" class="icon"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M10 5H3" />
-  <path d="M12 19H3" />
-  <path d="M14 3v4" />
-  <path d="M16 17v4" />
-  <path d="M21 12h-9" />
-  <path d="M21 19h-5" />
-  <path d="M21 5h-7" />
-  <path d="M8 10v4" />
-  <path d="M8 12H3" />
-</svg>操作</button><button type="button" role="tab" id="tab-view" aria-controls="pane-view" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false" class="icon"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
-  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
-  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-  <path d="M7 12h10" />
-</svg>视角</button><button type="button" role="tab" id="tab-inspection" aria-controls="pane-inspection" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false" class="icon"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M13 5h8" />
-  <path d="M13 12h8" />
-  <path d="M13 19h8" />
-  <path d="m3 17 2 2 4-4" />
-  <path d="m3 7 2 2 4-4" />
-</svg>检查</button></div><section class="stage-card"><header class="stage-edge"><strong>3D 装配</strong><span id="state" role="status">读取装配…</span><button type="button" data-dock-trigger aria-expanded="false">零件</button></header><div class="stage-layout"><div class="view" aria-label="可旋转的装配和走线"><div id="viewport"></div></div><aside class="parts-rail" data-dock hidden aria-label="零件显示设置"><div class="parts-rail-head"><strong>零件显示</strong><button type="button" data-dock-close>收起</button></div><label class="check"><input type="checkbox" id="ghost"> 外壳半透</label><div id="part-list"></div></aside></div></section><aside class="toolbox" aria-label="收放线工具"><div class="pane-stack"><section class="tool-pane" role="tabpanel" id="pane-operation" aria-labelledby="tab-operation"><div class="segmented" role="group" aria-label="走线模式">
+<main class="workbench">
+  <section class="operation-bar" aria-label="收放线和线号">
+    <div class="operation-mode" role="group" aria-label="走线模式">
         <button data-workflow="cycle" aria-pressed="true">收放联动</button>
         <button data-workflow="manual" aria-pressed="false">手动工况</button>
       </div>
-      <div class="actions cycle-actions"><button id="retrieve" class="primary" disabled>扬竿收线</button><button id="press" disabled>按下按板</button><button id="cast" disabled>开始放线</button><button id="reset" disabled>复位按板</button></div>
-<div class="manual-settings"><h2>手动工况</h2><label class="control">线规停位 <output id="guide-label"></output><input type="range" id="guide" min="-1" max="1" step=".01" value="0"></label>
-      <label class="control">线杯出线位置 <output id="take-label"></output><input type="range" id="take" min="-1" max="1" step=".01" value="0"></label>
-<label class="control">查看进度 <output id="progress-label">0%</output><input type="range" id="phase" min="0" max="1" step="0.001" value="0" disabled></label>
-</div><div class="line-choices"><label>YGK PE<select id="diam"><option value="0.128">0.6 号</option><option value="0.148">0.8 号</option><option value="0.165" selected>1 号</option><option value="0.185">1.2 号</option><option value="0.205">1.5 号</option><option value="0.235">2 号</option><option value="0.26">2.5 号</option><option value="0.285">3 号</option><option value="0.31">4 号</option><option value="0.33">5 号</option><option value="0.35">6 号</option></select></label><label>线杯容量<select id="fill"><option value="0">0%</option><option value="20">20%</option><option value="40">40%</option><option value="60">60%</option><option value="80" selected>80%</option><option value="100">100%</option></select></label></div><details class="line-settings"><summary>抛投仰角与线况</summary><div><label class="control">抛投时竿尖外出线仰角 <output id="elevation-label"></output><input type="range" id="elevation" min="-15" max="45" step="1" value="12"></label><p class="note" id="fill-status"></p><div class="readouts"><p class="note" id="winding-status"></p>
-      <p class="note" id="capture-status" role="status"></p>
-      <p class="note" id="payout-status"></p>
-</div>
-</div></details></section><section class="tool-pane" role="tabpanel" id="pane-view" aria-labelledby="tab-view" hidden><h2>预设视角</h2><div class="view-tabs option-grid" role="group" aria-label="预设视角">
+    <div class="operation-actions" role="group" aria-label="收放线动作"><button id="retrieve" class="primary" disabled>收线</button><button id="press" disabled>按下按板</button><button id="cast" disabled>开始放线</button><button id="raise-plate" disabled>抬起按板</button><button id="reset" disabled>复位</button></div>
+    <div class="line-choices"><label><span>YGK PE 线号</span><select id="diam"><option value="0.128">0.6 号</option><option value="0.148">0.8 号</option><option value="0.165" selected>1 号</option><option value="0.185">1.2 号</option><option value="0.205">1.5 号</option><option value="0.235">2 号</option><option value="0.26">2.5 号</option><option value="0.285">3 号</option><option value="0.31">4 号</option><option value="0.33">5 号</option><option value="0.35">6 号</option></select></label><label><span>线杯容量</span><select id="fill"><option value="0">0%</option><option value="20">20%</option><option value="40">40%</option><option value="60">60%</option><option value="80" selected>80%</option><option value="100">100%</option></select></label><label><span>放线米数</span><select id="cast-distance"><option value="10">10 米</option><option value="20">20 米</option><option value="30" selected>30 米</option><option value="40">40 米</option><option value="50">50 米</option><option value="60">60 米</option><option value="70">70 米</option><option value="80">80 米</option><option value="90">90 米</option><option value="100">100 米</option></select></label></div>
+  </section>
+  <section class="stage-card" aria-label="3D 装配">
+    <header class="stage-edge">
+      <strong>3D 装配</strong><span id="state" role="status">读取装配…</span>
+      <div class="stage-tools" role="group" aria-label="预览工具">
+        <button type="button" id="view-trigger" data-stage-trigger aria-controls="view-list" aria-expanded="false">视角</button>
+        <button type="button" data-stage-trigger aria-controls="parts-rail" aria-expanded="false">零件</button>
+      </div>
+    </header>
+    <div class="stage-layout">
+      <div class="stage-panel view-list" id="view-list" role="group" aria-labelledby="view-trigger" hidden>
         <button data-view="assembly" aria-pressed="false">整机</button>
         <button data-view="mount" aria-pressed="true">T 规特写</button>
         <button data-view="detail" aria-pressed="false">出线口</button>
@@ -134,16 +88,30 @@
         <button data-view="whole" aria-pressed="false">全竿</button>
         <button data-view="top" aria-pressed="false">俯视</button>
       </div>
-
-</section><section class="tool-pane" role="tabpanel" id="pane-inspection" aria-labelledby="tab-inspection" hidden><div class="legend"><span><i class="line"></i>走线</span><span><i class="touch"></i>导环接触</span><span><i class="hit"></i>走线与实体相交</span></div>
-<p class="note" id="guide-shift"></p>
-<section class="contacts"><h2>接触检查</h2><p class="note" id="first-clearance"></p><div id="contacts"></div></section>
-      <p class="note">固定外壳局部交叠，详见本机装配报告。收线时齿盘按相位推导杆复位，横销入槽后传动。接触求解沿用历史名义齿形，按板中间翻转角取插值。鱼线按绷紧状态求路径。折角用于比较接触程度，几何相交表示要检查的干涉。竿的导环位置、孔径和抛投姿态为示意参数。</p>
-</section></div></aside></main><iframe id="archive-frame" title="装配与零件" hidden></iframe></div>
-<script type="module" src="./app.mjs?v=ui386"></script>
-<script type="module" src="./ui.mjs?v=ui386"></script>
+      <div class="view" aria-label="可旋转的装配和走线"><div id="viewport"></div></div>
+      <aside class="stage-panel parts-rail" id="parts-rail" hidden aria-label="零件显示设置">
+        <div class="parts-rail-head"><strong>零件显示</strong><button type="button" data-dock-close>收起</button></div>
+        <div id="assembly-tools" hidden><label>独立零件 <select id="solo-part"><option value="">整机</option></select></label><a id="history-entry" href="./?workspace=history">历史 301 拆装</a></div>
+        <label class="check"><input type="checkbox" id="ghost"> 外壳半透</label>
+        <div id="part-list"></div>
+      </aside>
+    </div>
+  </section>
+  <section class="payout-controls" aria-label="出线参数和线况">
+    <div class="manual-settings" role="group" aria-label="手动工况参数"><label class="control">线规停位 <output id="guide-label"></output><input type="range" id="guide" min="-1" max="1" step=".01" value="0"></label>
+      <label class="control">线杯出线位置 <output id="take-label"></output><input type="range" id="take" min="-1" max="1" step=".01" value="0"></label>
+<label class="control">出线进度 <output id="progress-label">0%</output><input type="range" id="phase" min="0" max="1" step="0.001" value="0" disabled></label>
+</div>
+    <div class="payout-readouts">
+      <p class="note" id="line-stock"></p><p class="note" id="fill-status"></p><p class="note" id="payout-status"></p><details class="line-settings"><summary>抛投仰角与线况</summary><div><label class="control">抛投时竿尖外出线仰角 <output id="elevation-label"></output><input type="range" id="elevation" min="-15" max="45" step="1" value="12"></label><div class="readouts"><p class="note" id="winding-status"></p>
+      <p class="note" id="capture-status" role="status"></p>
+</div>
+</div></details>
+    </div>
+  </section>
+</main>
+<iframe id="archive-frame" title="历史 301 拆装" hidden></iframe></div>
+<script type="module" src="./app.mjs?v=phone388a"></script>
+<script type="module" src="./ui.mjs?v=phone388a"></script>
 </body>
 </html>
-
-
-
