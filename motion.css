@@ -1,1 +1,56 @@
-/* The 383 controls are styled in style.css. */
+/* Shared UI: use these tokens in both workspaces. */
+:root{
+  color-scheme:light;font-family:system-ui,"Microsoft YaHei UI",sans-serif;
+  --ink:#111827;--muted:#536179;--line:#dce3ed;--paper:#fff;--base:#f3f6fa;
+  --blue:#164ec4;--blue-soft:#eaf1ff;--danger:#a12729;
+  --panel-radius:20px;--control-radius:10px;
+  --feedback:140ms;--enter:220ms;--leave:150ms;--ease:cubic-bezier(.2,.75,.25,1);
+  color:var(--ink);background:var(--base);font-size:16px;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+:where(button,input,select){font:inherit}
+:where(button,a,input,select,summary):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button,.workspaces a,.wordmark,summary{
+  -webkit-tap-highlight-color:transparent;transition:transform var(--feedback) var(--ease),opacity var(--feedback) var(--ease);
+}
+button,.workspaces a{min-height:36px}
+button:active:not(:disabled),.workspaces a:active,.wordmark:active,summary:active{transform:scale(.97)}
+button:disabled{opacity:.48;cursor:default}
+button .icon,.site-nav .icon,.tool-tabs .icon{width:17px;height:17px;flex:none;vertical-align:middle}
+.site-nav{padding:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.site-nav-inner{
+  max-width:1600px;margin:auto;padding:10px clamp(16px,3vw,42px);
+  display:flex;gap:24px;align-items:center;justify-content:space-between;min-width:0;
+}
+.wordmark,.workspaces a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.wordmark{min-height:44px;white-space:nowrap;font-size:15px}
+.wordmark span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ink);color:white;font-size:17px;font-weight:800}
+.workspaces{display:flex;align-items:center;gap:4px;background:var(--base);border:1px solid var(--line);padding:3px;border-radius:13px}
+.workspaces a{padding:0 14px;border-radius:9px;font-size:14px;font-weight:650;white-space:nowrap;color:var(--muted)}
+.workspaces a[aria-current]{background:var(--paper);color:var(--blue);box-shadow:0 1px 3px #12234417}
+.page-heading{display:flex;justify-content:space-between;align-items:end;gap:16px}
+.page-heading h1,#gate h1{font-size:clamp(26px,3vw,42px);line-height:1.1;letter-spacing:-.045em;margin:6px 0}
+.page-heading p{color:var(--muted);margin:6px 0 0;font-size:14px;line-height:1.55}
+.eyebrow{color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.045em}
+button.primary,#unlock{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:650}
+.toolbox{border:1px solid var(--line);border-radius:var(--panel-radius);background:var(--paper);min-width:0}
+.toolbox :is(input[type=checkbox],input[type=range]){accent-color:var(--blue)}
+@keyframes ui-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#gate,.preview-shell:not([hidden]),.assembly-page #preview:not([hidden]),.assembly-page :is(#part-picker,#revision-picker,#motion,#part-visibility):not([hidden]){
+  animation:ui-enter var(--enter) var(--ease) both;
+}
+@media(max-width:760px){
+  .site-nav-inner{flex-wrap:wrap;gap:5px;padding-block:5px 9px}
+  .wordmark{width:100%}
+  .workspaces{width:100%}
+  .workspaces a{flex:1;justify-content:center}
+  button,.workspaces a,summary{min-height:44px}
+  input,select{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+
