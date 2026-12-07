@@ -63,25 +63,71 @@ tabs.forEach((tab, index) => {
 
 
 
-let navigation;
-for (const link of document.querySelectorAll('.workspaces a:not([aria-current])')) {
-  link.addEventListener('click', event => {
-    if (reducedMotion.matches || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+
+const archive = document.querySelector('#archive-frame');
+if (archive) {
+  const line = document.querySelector('.workbench');
+  const links = Array.from(document.querySelectorAll('.workspaces a'));
+  const archiveURL = new URL('./assembly/?embed=1',location.href);
+  let key, frameReady = false;
+  const readWorkspace = () => new URLSearchParams(location.search).get('workspace') === 'assembly';
+  let assembly = readWorkspace();
+  function renderWorkspace() {
+    links.forEach((link,index) => {
+      if (Boolean(index) === assembly) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+    if (!key) return;
+    line.hidden=assembly;
+    archive.hidden=!assembly;
+    if (assembly && !archive.hasAttribute('src')) archive.src=archiveURL.href;
+    if (!assembly) document.dispatchEvent(new Event('preview-line'));
+    document.querySelectorAll('[data-dock]').forEach(dock => { dock.hidden=true; });
+    document.querySelectorAll('[data-dock-trigger]').forEach(trigger => trigger.setAttribute('aria-expanded','false'));
+  }
+  function share() {
+    if (key && frameReady) archive.contentWindow.postMessage({type:'preview-session',key},archiveURL.origin);
+  }
+  document.addEventListener('preview-unlocked',event => {
+    key=event.detail;
+    renderWorkspace();
+    share();
+  });
+  window.addEventListener('message',event => {
+    if(event.origin!==archiveURL.origin || event.source!==archive.contentWindow || event.data?.type!=='preview-ready') return;
+    frameReady=true;
+    share();
+  });
+  links.forEach((link,index) => link.addEventListener('click',event => {
+    if(event.button!==0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    if (navigation) return;
-    const content = document.querySelector('#preview:not([hidden]), #gate:not([hidden])');
-    navigation = content.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-4px)' }],
-      { duration: leave, easing: ease, fill: 'forwards' }
-    );
-    navigation.onfinish = () => location.assign(link.href);
+    assembly=Boolean(index);
+    const url=new URL(location.href);
+    if (assembly) url.searchParams.set('workspace','assembly');
+    else url.searchParams.delete('workspace');
+    if(url.href!==location.href) history.pushState(null,'',url);
+    renderWorkspace();
+  }));
+  window.addEventListener('popstate',()=>{assembly=readWorkspace();renderWorkspace();});
+  renderWorkspace();
+}
+
+const trigger = document.querySelector('[data-dock-trigger]');
+const dock = document.querySelector('[data-dock]');
+if(trigger && dock) {
+  const setOpen=open=>{
+    dock.hidden=!open;
+    trigger.setAttribute('aria-expanded',String(open));
+  };
+  trigger.addEventListener('click',()=>setOpen(dock.hidden));
+  dock.querySelector('[data-dock-close]').addEventListener('click',()=>{setOpen(false);trigger.focus();});
+  document.addEventListener('pointerdown',event=>{
+    if(!dock.hidden && !dock.contains(event.target) && !trigger.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !dock.hidden){setOpen(false);trigger.focus();}
   });
 }
-window.addEventListener('pageshow', () => {
-  navigation?.cancel();
-  navigation = undefined;
-});
-
 const details = document.querySelector('.line-settings');
 if (details) {
   let closing;
@@ -93,11 +139,6 @@ if (details) {
       [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-4px)' }],
       { duration: leave, easing: ease }
     );
-    closing.onfinish = () => {
-      details.open = false;
-      closing = undefined;
-    };
+    closing.onfinish = () => { details.open = false; closing = undefined; };
   });
 }
-
-

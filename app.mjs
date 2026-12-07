@@ -1,4 +1,4 @@
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/web-386/device-auth.mjs
+// site/device-auth.mjs
 var DB = "cad-preview-device-keys";
 var STORE = "keys";
 function database() {
@@ -63,7 +63,7 @@ async function importAccessKey(value, manifest) {
   }
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/contact287.mjs
+// src/contact287.mjs
 var RAD = Math.PI / 180;
 var EPS = 1e-10;
 var LOW = 0;
@@ -679,7 +679,7 @@ function makeClutchContact(data, { plateRateDegPerSec = 5 } = {}) {
   return { initial: (gamma = 0) => pose(LOW, lowPhi, gamma), advancePlate, advanceFreePlate, releaseHigh, advanceCrank, pose, check };
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/coupling287.mjs
+// src/coupling287.mjs
 var RAD2 = Math.PI / 180;
 var RAMP = 8.6 * Math.tan(48 * RAD2) * RAD2;
 var LOST = 0.073523674529 + 0.351925111495;
@@ -1135,7 +1135,7 @@ function advanceCoupledCrank(contact, clutch, drive, targetGamma, seatTravelMm, 
   return { clutch: { ...clutch, steps }, drive: { ...drive, pickup, passiveSpoolDeltaDeg, leadInSteps } };
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/reset-drive.mjs?v=ratchet20261204
+// src/reset-drive.mjs?v=ratchet20261204
 var ResetDrive = class {
   constructor(data) {
     this.data = data;
@@ -1195,7 +1195,7 @@ var ResetDrive = class {
   }
 };
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/build/three.core.js
+// src/vendor/package/build/three.core.js
 var REVISION = "185";
 var MOUSE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 };
 var TOUCH = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 };
@@ -22714,7 +22714,7 @@ if (typeof window !== "undefined") {
   }
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/build/three.module.js
+// src/vendor/package/build/three.module.js
 function WebGLAnimation() {
   let context = null;
   let isAnimating = false;
@@ -34168,7 +34168,7 @@ var WebGLRenderer = class {
   }
 };
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/examples/jsm/utils/BufferGeometryUtils.js
+// src/vendor/package/examples/jsm/utils/BufferGeometryUtils.js
 function toTrianglesDrawMode(geometry, drawMode) {
   if (drawMode === TrianglesDrawMode) {
     console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.");
@@ -34224,7 +34224,7 @@ function toTrianglesDrawMode(geometry, drawMode) {
   }
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/examples/jsm/utils/SkeletonUtils.js
+// src/vendor/package/examples/jsm/utils/SkeletonUtils.js
 function clone(source) {
   const sourceLookup = /* @__PURE__ */ new Map();
   const cloneLookup = /* @__PURE__ */ new Map();
@@ -34254,7 +34254,7 @@ function parallelTraverse(a, b, callback) {
   }
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/examples/jsm/loaders/GLTFLoader.js
+// src/vendor/package/examples/jsm/loaders/GLTFLoader.js
 var GLTFLoader = class extends Loader {
   /**
    * Constructs a new glTF loader.
@@ -36788,7 +36788,7 @@ function addPrimitiveAttributes(geometry, primitiveDef, parser) {
   });
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/examples/jsm/controls/OrbitControls.js
+// src/vendor/package/examples/jsm/controls/OrbitControls.js
 var _changeEvent = { type: "change" };
 var _startEvent = { type: "start" };
 var _endEvent = { type: "end" };
@@ -37698,7 +37698,7 @@ function interceptControlUp(event) {
   }
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/spool-surface.js
+// src/spool-surface.js
 var spoolSurface = Object.freeze({
   "centerX": 0,
   "centerY": 0,
@@ -37712,7 +37712,7 @@ var spoolSurface = Object.freeze({
   "edgeRadius": 0
 });
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/spool.js
+// src/spool.js
 var minimumFillRadius = (lineRadius) => spoolSurface.coreRadius + lineRadius;
 var constrainLineFill = (requested, lineRadius) => Math.max(requested, minimumFillRadius(lineRadius));
 var segments = 96;
@@ -37738,7 +37738,7 @@ function updateLinePackGeometry(geometry, outerRadius) {
   geometry.computeBoundingSphere();
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/line.js?v=386-surface
+// src/line.js?v=386-surface
 var v = (x, y, z = 0) => new Vector3(x, y, z);
 function aperture(name, center, normal, radii, radius, type = "ellipse") {
   const z = v(0, 0, 1);
@@ -37937,7 +37937,7 @@ function guardRoute(a, b, lineRadius) {
   return { via, clearance, bend: Math.abs(MathUtils.radToDeg(angle3)) };
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/winding.js?v=ratchet20261204
+// src/winding.js?v=ratchet20261204
 var spoolPerHandle = 184 / 25;
 var payoutReversals = 5;
 var turn = 2 * Math.PI;
@@ -38021,7 +38021,7 @@ var Winding = class {
   }
 };
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/collision.js
+// src/collision.js
 var trees = /* @__PURE__ */ new WeakMap();
 var leafSize = 12;
 var axes = ["x", "y", "z"];
@@ -38131,19 +38131,14 @@ function firstContact(part2, origin, direction, near, far) {
   return best;
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/view.js
+// src/view.js
 var $ = (id) => document.getElementById(id);
 var pressureEnd = 0.2;
 var axis = v(0, 0, 1);
 var mainShaft = v(-19.24708663545, -10.65596809527, 0);
-var spool = {
-  coreRadius: spoolSurface.coreRadius,
-  flangeRadius: spoolSurface.flangeRadius,
-  width: spoolSurface.grooveMaxZ - spoolSurface.grooveMinZ - 0.2
-};
+var spool = { coreRadius: spoolSurface.coreRadius, flangeRadius: spoolSurface.flangeRadius, width: spoolSurface.grooveMaxZ - spoolSurface.grooveMinZ - 0.2 };
 var fullHeadroom = 1;
 var packing2 = 0.85;
-var originalFill = 12.7;
 var footRadius = 13.050251655752;
 var footAxisY = -28.55442110921;
 var zRod = 0.695845812123;
@@ -38193,7 +38188,6 @@ var collisionParts = [];
 var moving = {};
 var last = null;
 var renderDirty = true;
-var fullFill = true;
 var linked = new URLSearchParams(window.location.search).get("mode") !== "manual";
 var winding = new Winding();
 var mechanics;
@@ -38336,20 +38330,40 @@ function mapMotion() {
   const shellMeshes = shellSlots.map((i) => names[i]);
   const id = ["\u4E2D\u6846", "U \u578B\u9762\u677F", "\u7EBF\u676F\u8F6E\u7F18", "\u6309\u677F\u8054\u52A8\u7247", "\u9EBB\u82B1\u68D2\u8F74\u5957", "\u9EBB\u82B1\u68D2", "\u5BFC\u7EBF\u89C4\u5957", "\u534A\u6708\u9500", "T \u578B\u7EBF\u89C4", "\u5939\u7D27\u87BA\u4E1D", "\u9501\u9500", "O \u578B\u5708", "\u6321\u7EBF\u6746", "\u9F7F\u4ED3\u76D6", "\u5C3E\u57AB"];
   shellMeshes.forEach((n, i) => n.traverse((child) => child.userData.hitName = id[i]));
-  const ghost = [];
-  for (const i of [0, 1, 62]) names[i].traverse((n) => {
-    if (!n.isMesh) return;
-    n.material = n.material.clone();
-    ghost.push(n.material);
-  });
-  $("ghost").addEventListener("change", () => {
-    for (const material of ghost) {
-      material.transparent = $("ghost").checked;
-      material.opacity = $("ghost").checked ? 0.24 : 1;
-      material.depthWrite = !$("ghost").checked;
+  const partControls = model.children.map((root, index) => {
+    const meshes = [];
+    root.traverse((n) => {
+      if (!n.isMesh) return;
+      n.material = n.material.clone();
+      meshes.push({ mesh: n, opacity: n.material.opacity, transparent: n.material.transparent, depthWrite: n.material.depthWrite });
+    });
+    const row = document.createElement("div"), show = document.createElement("input"), fade = document.createElement("input"), label = document.createElement("label");
+    row.className = "part-row";
+    show.type = "checkbox";
+    show.checked = true;
+    fade.type = "checkbox";
+    fade.setAttribute("aria-label", setup.slotLabels[index] + " \u534A\u900F");
+    const fadeLabel = document.createElement("label");
+    fadeLabel.append(fade, " \u534A\u900F");
+    label.append(show, setup.slotLabels[index]);
+    row.append(label, fadeLabel);
+    $("part-list").append(row);
+    function refresh() {
+      const translucent = fade.checked || [0, 1, 62].includes(index) && $("ghost").checked;
+      for (const { mesh, opacity, transparent, depthWrite } of meshes) {
+        mesh.visible = show.checked;
+        const material = mesh.material;
+        material.transparent = translucent || transparent;
+        material.opacity = translucent ? opacity * 0.24 : opacity;
+        material.depthWrite = translucent ? false : depthWrite;
+        material.needsUpdate = true;
+      }
+      renderDirty = true;
     }
-    renderDirty = true;
+    show.onchange = fade.onchange = refresh;
+    return refresh;
   });
+  $("ghost").onchange = () => [0, 1, 62].forEach((i) => partControls[i]());
   for (const node of shellMeshes) node.traverse((n) => {
     if (n.isMesh) n.material.side = DoubleSide;
   });
@@ -38554,11 +38568,11 @@ function solve() {
   const castElevation = Number($("elevation").value);
   const height = MathUtils.degToRad(linked ? MathUtils.lerp(-32, castElevation, press) : castElevation);
   const returning = linked && play?.kind === "return";
-  const initialFill = constrainLineFill(fullFill ? spool.flangeRadius - fullHeadroom - radius : Number($("fill").value), radius);
-  $("fill").min = minimumFillRadius(radius).toFixed(3);
-  $("fill").value = initialFill;
-  const initialOuter = initialFill + radius;
+  const capacity = Number($("fill").value);
   const minimum = spool.coreRadius + diameter;
+  const fullOuter = spool.flangeRadius - fullHeadroom;
+  const initialOuter = Math.sqrt(minimum ** 2 + capacity / 100 * (fullOuter ** 2 - minimum ** 2));
+  const initialFill = initialOuter - radius;
   const squarePerMm = diameter ** 2 / (4 * spool.width * packing2);
   const outerAt = (length) => Math.min(
     spool.flangeRadius - 0.1,
@@ -38597,6 +38611,7 @@ function solve() {
   pack.position.z = setup.spoolCenterZ;
   updateLinePackGeometry(pack.geometry, outer);
   pack.scale.set(1, spool.width, 1);
+  pack.visible = outer > minimum + 1e-6;
   pack.material.map.repeat.y = spool.width / diameter;
   reel.updateMatrixWorld(true);
   const flex = (linked ? -32 * (1 - press) : 0) + 56 * Math.sin(fraction * Math.PI) * (1 - 0.45 * fraction);
@@ -38608,8 +38623,9 @@ function solve() {
     camera.position.y += change;
   }
   const transform = rotation(worm, flip - full, guideZ);
+  const apertureSize = Math.max(15, Math.ceil(diameter * 100 - 1e-8));
   const slots = throat.map(({ x, radii }) => {
-    const ap = slot("T \u578B\u7EBF\u89C4", x, radii[Math.round(diameter * 100)], 0);
+    const ap = slot("T \u578B\u7EBF\u89C4", x, radii[apertureSize], 0);
     ap.center.applyMatrix4(transform).add(worldShift);
     ap.normal.transformDirection(transform);
     ap.up.transformDirection(transform);
@@ -38631,7 +38647,7 @@ function solve() {
   );
   if (linked && press < 0.6) {
     const gate = slotAtHome(-30.56644, 14, 2.5, 0.65);
-    const openHalf = Math.max(...throat[0].radii[Math.round(diameter * 100)].map(([, z]) => Math.abs(z)));
+    const openHalf = Math.max(...throat[0].radii[apertureSize].map(([, z]) => Math.abs(z)));
     const slidingWidth = gate.b + (openHalf - gate.b) * press / 0.6;
     let capturedNow = false;
     if (winding.capture === "pending") {
@@ -38692,7 +38708,7 @@ function solve() {
   drawLine(poly, rows);
   rowTable(rows, guard.clearance, pressed || linked || press <= 1e-3);
   const state = returning ? mechanics.drive.engaged ? "\u6A2A\u9500\u5DF2\u5165\u69FD \xB7 \u4F20\u52A8\u6536\u7EBF" : mechanics.pose.q > play.startQ + 0.01 ? "\u5BFC\u6746\u63A8\u56DE\u79BB\u5408 \xB7 \u6A2A\u9500\u5F85\u5165\u69FD" : mechanics.pose.contact ? "\u590D\u4F4D\u9F7F\u76D8\u63A8\u52A8\u5BFC\u6746" : "\u6447\u81C2\u5E26\u52A8\u590D\u4F4D\u9F7F\u76D8\u627E\u9F7F" : play?.kind === "wind" ? "\u626C\u7AFF\u6536\u7EBF\u4E2D" : phase <= 0 ? linked ? "\u626C\u7AFF \xB7 \u7B49\u5F85\u6536\u7EBF" : "\u5F85\u6309\u677F" : !pressed ? "\u6309\u677F\u538B\u4E0B\u4E2D" : fraction === 0 ? "\u5DF2\u8131\u5F00 \xB7 \u7B49\u5F85\u653E\u7EBF" : fraction >= 1 ? "\u653E\u7EBF\u793A\u610F\u7ED3\u675F" : play ? "\u7EBF\u676F\u72EC\u7ACB\u8F6C\u52A8 \xB7 \u653E\u7EBF\u4E2D" : "\u5DF2\u6682\u505C \xB7 \u67E5\u770B\u5F53\u524D\u8D70\u7EBF";
-  $("state").textContent = state + (bad.length ? " \xB7 \u6709\u5E72\u6D89\u5F85\u67E5" : "");
+  $("state").textContent = (play?.kind === "cast" ? "\u653E\u7EBF\u4E2D" : state) + (bad.length ? " \xB7 \u6709\u5E72\u6D89\u5F85\u67E5" : "");
   $("guide-shift").textContent = `T \u89C4\u7FFB\u8F6C ${MathUtils.radToDeg(flip).toFixed(2)}\xB0 \xB7 \u7EBF\u89C4\u505C\u4F4D\u6309\u88C5\u914D Z \u5750\u6807\u663E\u793A`;
   $("press").disabled = phase > 0 || !!play && play.kind !== "wind";
   $("cast").disabled = !pressed || play?.kind === "press";
@@ -38709,19 +38725,13 @@ function solve() {
     $("guide").value = guideZ / 9.45;
     $("take").value = (axialTravel - setup.spoolCenterZ) / maxTake;
   }
-  $("diam-label").textContent = diameter.toFixed(2) + " mm";
-  if (fullFill) $("fill").value = initialFill;
-  $("fill-label").textContent = initialFill.toFixed(3) + " mm";
   const lineAmount = linked && !pressed && !returning ? `${stored < 0 ? "\u51C0\u653E\u7EBF" : "\u51C0\u6536\u7EBF"} ${(Math.abs(stored) / 1e3).toFixed(2)}` : `\u5DF2\u51FA\u7EBF ${((returning ? winding.returnPaid : paid) / 1e3).toFixed(2)}`;
-  $("fill-status").textContent = (fullFill ? "\u6EE1\u7EBF\u8D77\u59CB\u4F4E\u4E8E\u6321\u8FB9 1.00 mm \xB7 " : "") + `\u5F53\u524D\u7EBF\u675F \xD8${(2 * outer).toFixed(2)} mm \xB7 ${lineAmount} m`;
+  const remaining = Math.max(0, Math.round(100 * (outer ** 2 - minimum ** 2) / (fullOuter ** 2 - minimum ** 2)));
+  $("fill-status").textContent = "\u5F53\u524D\u5BB9\u91CF " + remaining + "% \xB7 " + lineAmount + " m";
   const reached = release?.endpoints.filter((t) => t <= turns + 1e-6).length ?? 0;
   const covered = Math.max(0, Math.floor((reached - 1) / 2));
   const payoutLimit = release && turnLimit < release.turns - 1e-3 ? " \xB7 \u5F53\u524D\u7EBF\u91CF\u4E0D\u8DB3\u4E24\u6B21\u5F80\u590D" : "";
   $("payout-status").textContent = release && pressed ? (manualPositioned && !linked ? "\u624B\u52A8\u5B9A\u4F4D \xB7 \u5F00\u59CB\u653E\u7EBF\u65F6\u4ECE\u5F53\u524D\u4F4D\u7F6E\u91CD\u65B0\u8BA1\u7A0B" : `\u51FA\u7EBF\u8F74\u5411\u5F80\u590D ${covered} / 2 \xB7 \u7EBF\u676F ${turns.toFixed(1)} \u5708`) + payoutLimit : "";
-  for (const button of document.querySelectorAll("[data-fill]")) {
-    const selected = button.dataset.fill === "full" ? fullFill : !fullFill && initialFill === originalFill;
-    button.setAttribute("aria-pressed", String(selected));
-  }
   $("elevation-label").textContent = $("elevation").value + "\xB0";
   const tipContact = rows.find((row) => row.name === "\u9876\u73AF");
   $("winding-status").textContent = linked ? `\u6447\u81C2 ${(mechanics.pose.gamma / 360).toFixed(2)} \u5708 \xB7 ${returning ? "\u4E3B\u8F74\u5E26\u52A8\u9EBB\u82B1\u68D2" : pressed ? "\u6392\u7EBF\u505C\u4F4D\u9501\u5B9A" : "\u4E24\u5708\u4E00\u4E2A\u5355\u7A0B"}` + (tipContact ? ` \xB7 \u9876\u73AF${tipContact.text}` : "") : "";
@@ -38739,7 +38749,8 @@ function solve() {
     initialFill,
     outerRadius: outer,
     paid,
-    fullFill,
+    capacity,
+    remaining,
     firstRing: { gap, pointOnLine: firstGap.p.toArray(), pointOnCeramic: firstGap.rim.toArray() },
     guardClearance: guard.clearance,
     roots: model.children.length,
@@ -38837,7 +38848,6 @@ async function init(assets) {
     $("reset").textContent = linked ? "\u590D\u4F4D\u6309\u677F" : "\u590D\u4F4D";
     $("guide").disabled = linked;
     $("take").disabled = linked;
-    document.querySelector(".scenarios").hidden = linked;
     for (const button of document.querySelectorAll("[data-workflow]")) {
       button.setAttribute("aria-pressed", String(button.dataset.workflow === "cycle" === linked));
     }
@@ -38928,17 +38938,11 @@ async function init(assets) {
     dirty = true;
   };
   $("take").oninput = () => {
-    if (play?.kind === "cast") play = null;
     manualTake(window.castInspection?.turns ?? 0);
     dirty = true;
   };
-  $("fill").oninput = () => {
-    fullFill = false;
-    dirty = true;
-  };
-  for (const button of document.querySelectorAll("[data-fill]")) button.onclick = () => {
-    fullFill = button.dataset.fill === "full";
-    if (!fullFill) $("fill").value = originalFill;
+  $("fill").onchange = () => {
+    castPlan = null;
     dirty = true;
   };
   for (const button of document.querySelectorAll("[data-view]")) button.onclick = () => setView(button.dataset.view);
@@ -38955,17 +38959,6 @@ async function init(assets) {
     $("take").value = 0;
     manualTake();
     updateWorkflow();
-    dirty = true;
-  };
-  for (const button of document.querySelectorAll("[data-case]")) button.onclick = () => {
-    const preset = { center: [0, 0], same: [0.94, 0.94], cross: [0.94, -0.94], negative: [-1, -0.94] }[button.dataset.case];
-    $("guide").value = preset[0];
-    $("take").value = preset[1];
-    if (play?.kind === "cast") play = null;
-    manualTake(window.castInspection?.turns ?? 0);
-    for (const b of document.querySelectorAll("[data-case]")) b.setAttribute("aria-pressed", String(b === button));
-    if (button.dataset.case === "negative") setView("negative");
-    else if (mode === "negative") setView("mount");
     dirty = true;
   };
   $("ghost").checked = true;
@@ -39021,7 +39014,7 @@ async function init(assets) {
   requestAnimationFrame(frame);
 }
 
-// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/remote-app.js
+// src/remote-app.js
 var $2 = (id) => document.getElementById(id);
 var decoder = new TextDecoder();
 var encoder = new TextEncoder();
@@ -39095,23 +39088,38 @@ async function open(key, pkg, remember) {
   const { manifest, manifestUrl } = pkg;
   const catalog = JSON.parse(decoder.decode(await decrypt(manifest.catalog, "rp1:" + manifest.packageId + ":catalog", key, manifestUrl)));
   requireValue(catalog.packageId === manifest.packageId && catalog.models?.length === 1 && catalog.models[0].label.includes("386"));
-  status("\u89E3\u5BC6\u6A21\u578B\u5E76\u51C6\u5907\u8D70\u7EBF\u2026");
-  const model2 = await modelBytes(catalog.models[0], key, manifestUrl);
-  const view = new DataView(model2), size = view.getUint32(12, true);
-  requireValue(view.getUint32(0, true) === 1179937895 && view.getUint32(16, true) === 1313821514 && size > 0);
-  const gltf = JSON.parse(decoder.decode(new Uint8Array(model2, 20, size)));
-  const assets = gltf.extras?.cad386;
-  requireValue(assets?.motion?.slotLabels?.length === 68 && Array.isArray(assets.apertures));
   $2("title").textContent = catalog.title;
   $2("note").textContent = catalog.note;
+  let linePromise;
+  const loadLine = () => linePromise ??= loadModel();
+  async function loadModel() {
+    status("\u89E3\u5BC6\u6A21\u578B\u5E76\u51C6\u5907\u8D70\u7EBF\u2026");
+    const model2 = await modelBytes(catalog.models[0], key, manifestUrl);
+    const view = new DataView(model2), size = view.getUint32(12, true);
+    requireValue(view.getUint32(0, true) === 1179937895 && view.getUint32(16, true) === 1313821514 && size > 0);
+    const gltf = JSON.parse(decoder.decode(new Uint8Array(model2, 20, size)));
+    const assets = gltf.extras?.cad386;
+    requireValue(assets?.motion?.slotLabels?.length === 68 && Array.isArray(assets.apertures));
+    await init({ model: model2, motion: assets.motion, apertures: assets.apertures });
+  }
+  const assembly = new URL(location.href).searchParams.get("workspace") === "assembly";
+  const line = $2("preview").querySelector(".workbench");
+  line.hidden = assembly;
   $2("gate").hidden = true;
   $2("preview").hidden = false;
-  await init({ model: model2, motion: assets.motion, apertures: assets.apertures });
+  $2("lock-preview").hidden = false;
+  if (!assembly) await loadLine();
+  document.addEventListener("preview-line", () => {
+    loadLine().catch((error2) => {
+      $2("state").textContent = error2.message;
+    });
+  });
+  document.dispatchEvent(new CustomEvent("preview-unlocked", { detail: key }));
   if (remember) {
     await rememberKey(pkg.scope, page, key);
     $2("forget-device").hidden = false;
   }
-  status("386 \u5DF2\u52A0\u8F7D");
+  status("\u5DE5\u4F5C\u53F0\u5DF2\u89E3\u9501");
   sessionStorage.removeItem(lockFlag);
 }
 async function packageInfo() {
@@ -39134,6 +39142,7 @@ async function unlock(value, remember, saved = false) {
     status(error2.name === "OperationError" ? "\u8BBF\u95EE\u5BC6\u7801\u4E0D\u6B63\u786E\u6216\u6A21\u578B\u5BC6\u6587\u635F\u574F" : error2.message, true);
     $2("gate").hidden = false;
     $2("preview").hidden = true;
+    $2("lock-preview").hidden = true;
   } finally {
     busy = false;
     $2("unlock").disabled = false;
@@ -39150,7 +39159,7 @@ $2("lock-preview").addEventListener("click", () => {
   location.reload();
 });
 $2("forget-device").addEventListener("click", async () => {
-  await forgetPageKeys(page);
+  await Promise.all([forgetPageKeys(page), forgetPageKeys(new URL("./assembly/", location.href).href)]);
   sessionStorage.setItem(lockFlag, "1");
   location.reload();
 });

@@ -42,3 +42,26 @@
 .archive-note[open] p{animation:ui-enter var(--enter) var(--ease) both}
 .assembly-page #part-visibility{margin:0 0 12px}
 .assembly-page #part-visibility summary{min-height:44px}
+
+.embedded{background:var(--base)}
+.embedded>.site-nav,.embedded .page-heading,.embedded #gate,.embedded #lock,.embedded #device-status,.embedded #forget-device,.embedded footer{display:none!important}
+.embedded main{padding:0}
+.embedded .workbench{grid-template-columns:minmax(0,1fr) minmax(295px,345px);grid-template-areas:"stage toolbox";gap:6px}
+.embedded .archive-stage{grid-area:stage;padding:0;overflow:hidden;border-radius:12px}
+.embedded .toolbox{grid-area:toolbox;padding:7px;border-radius:12px;max-height:calc(100dvh - 12px)}
+.embedded .archive-canvas{min-width:0}
+.embedded model-viewer{height:clamp(320px,calc(100dvh - 61px),900px);margin:0;border-radius:0}
+.embedded .parts-rail #part-visibility{border:0;margin:0;padding:0}
+.embedded .parts-rail #part-visibility>summary{display:none}
+.embedded .parts-rail #part-list{display:block}
+.embedded .archive-utilities #status{min-height:0}
+.embedded .archive-utilities #reset{white-space:nowrap}
+.embedded .toolbox .motion-buttons{margin-bottom:6px;gap:5px}
+.embedded .toolbox button{min-height:36px;padding:4px 8px}
+@media(max-width:760px){
+  .embedded .workbench{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "toolbox";gap:4px}
+  .embedded .toolbox{max-height:none;overflow:visible}
+  .embedded model-viewer{height:clamp(285px,55svh,540px)}
+  .embedded .toolbox button{min-height:44px}
+}
+

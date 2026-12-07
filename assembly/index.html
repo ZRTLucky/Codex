@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: https://raw.githubusercontent.com https://*.github.io; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>装配与零件 · 水滴轮 3D 预览</title>
-<link rel="stylesheet" href="./style.css?v=ui2">
+<link rel="stylesheet" href="./style.css?v=ui3">
 <link rel="stylesheet" href="./motion.css">
-<link rel="stylesheet" href="../motion.css?v=ui2">
-<script type="module" src="./app.mjs?v=7239cf34ca4850b84e22"></script>
+<link rel="stylesheet" href="../motion.css?v=ui3">
+<script type="module" src="./app.mjs?v=ui3"></script>
 </head>
 <body class="assembly-page">
 <header class="site-nav"><div class="site-nav-inner"><a class="wordmark" href="../"><span aria-hidden="true">W</span><strong>水滴轮 3D 预览</strong></a><nav class="workspaces" aria-label="预览工作台"><a href="../"><svg aria-hidden="true" focusable="false" class="icon"
@@ -56,7 +56,7 @@
 <p class="hint">密码只在浏览器内用于解密，不随下载请求发送。请仅在自己的设备上勾选记住。</p>
 </section>
 <section id="preview" hidden aria-label="模型查看器">
-<div class="workbench"><div class="archive-stage"><div class="archive-utilities"><nav aria-label="预览操作"><div><button id="reset" type="button">恢复视角</button><button id="lock" type="button"><svg aria-hidden="true" focusable="false" class="icon"
+<div class="workbench"><div class="archive-stage"><div class="archive-utilities stage-edge"><strong>3D 装配</strong><p id="status" role="status" aria-live="polite">等待输入访问密钥</p><button type="button" data-dock-trigger aria-expanded="false">零件</button><nav aria-label="预览操作"><div><button id="reset" type="button">恢复视角</button><button id="lock" type="button"><svg aria-hidden="true" focusable="false" class="icon"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -71,13 +71,13 @@
   <rect x="3" y="10" width="18" height="12" rx="2" />
   <path d="M7 10V7a5 5 0 0 1 10 0v3" />
 </svg>锁定</button><button id="download-retry" type="button" hidden>重新下载</button></div></nav>
-</div><model-viewer id="viewer" camera-controls zoom-sensitivity="0.25" touch-action="pan-y" shadow-intensity="0" exposure="1" camera-orbit="35deg 65deg auto" min-camera-orbit="auto auto 5%" max-camera-orbit="auto auto 500%" interaction-prompt="none" loading="eager" alt="三维模型预览"></model-viewer>
+</div><div class="stage-layout"><div class="archive-canvas"><model-viewer id="viewer" camera-controls zoom-sensitivity="0.25" touch-action="pan-y" shadow-intensity="0" exposure="1" camera-orbit="35deg 65deg auto" min-camera-orbit="auto auto 5%" max-camera-orbit="auto auto 500%" interaction-prompt="none" loading="eager" alt="三维模型预览"></model-viewer>
 <model-viewer id="part-viewer" camera-controls zoom-sensitivity="0.25" touch-action="pan-y" shadow-intensity="0" exposure="1" camera-orbit="35deg 65deg auto" min-camera-orbit="auto auto 5%" max-camera-orbit="auto auto 500%" interaction-prompt="none" loading="eager" alt="独立零件预览" hidden></model-viewer>
 <model-viewer id="revision-viewer" camera-controls zoom-sensitivity="0.25" touch-action="pan-y" shadow-intensity="0" exposure="1" camera-orbit="35deg 65deg auto" min-camera-orbit="auto auto 5%" max-camera-orbit="auto auto 500%" interaction-prompt="none" loading="eager" alt="修订缓存预览" hidden></model-viewer>
-<p class="hint">拖动旋转 · 双指缩放 / 平移</p></div><aside class="toolbox" aria-label="装配工具"><div id="view-modes" class="view-modes" role="group" aria-label="查看方式" hidden><button id="mode-assembly" type="button" class="active" aria-pressed="true">装配体</button><button id="mode-single" type="button" aria-pressed="false" disabled>零件</button><button id="mode-revision" type="button" aria-pressed="false">修订</button></div>
+</div><aside class="parts-rail" data-dock hidden aria-label="零件显示设置"><div class="parts-rail-head"><strong>零件显示</strong><button type="button" data-dock-close>收起</button></div><details id="part-visibility" open hidden><summary>零件显隐 <span id="part-count"></span></summary><div id="part-list"></div></details></aside></div></div><aside class="toolbox" aria-label="装配工具"><div id="view-modes" class="view-modes" role="group" aria-label="查看方式" hidden><button id="mode-assembly" type="button" class="active" aria-pressed="true">装配体</button><button id="mode-single" type="button" aria-pressed="false" disabled>零件</button><button id="mode-revision" type="button" aria-pressed="false">修订</button></div>
 <div id="part-picker" hidden><label for="part-select">选择零件</label><select id="part-select"></select></div>
 <div id="revision-picker" hidden><label for="revision-select">选择临时零件 / 版本</label><select id="revision-select"></select><p class="hint">仅供修订对照，不替换装配体中的正式零件。</p></div>
-<details id="part-visibility" hidden><summary>零件显隐 <span id="part-count"></span></summary><div id="part-list"></div></details>
+
 <div id="motion" hidden>
 <p><strong>装配联动选项</strong></p>
 <div id="motion-modes" class="motion-buttons" role="group" aria-label="装配联动选项"></div>
@@ -95,11 +95,11 @@
 
 </aside></div>
 </section>
-<p id="status" role="status" aria-live="polite">等待输入访问密钥</p>
+
 <p id="device-status" class="hint"></p><button id="forget-device" type="button" hidden>忘记此设备</button>
 <footer>网格预览不用于精确测量。请仅向获准查看的人提供访问密钥。</footer>
 </main>
-<script type="module" src="../ui.mjs?v=ui2"></script>
+<script type="module" src="../ui.mjs?v=ui3"></script>
 </body>
 </html>
 

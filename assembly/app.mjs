@@ -2432,7 +2432,7 @@ const pageIdentity=new URL('.',location.href).href,lockFlag='cad-preview-locked:
 const partsUI=createPartsController({viewer,partViewer:$('#part-viewer'),revisionViewer,stopMotion,tell,onSingleRetry:state=>setDownloadRetry('single',state),onModeChange:mode=>{
   if(!catalog)return;
   if(mode!=='assembly')pauseOperation278();
-  if(mode==='revision')selectRevision(Number($('#revision-select').value));
+  if(mode==='revision')selectRevision(Number.parseInt($('#revision-select').value,10));
   else if(mode==='assembly'&&document.documentElement.dataset.loaded!==String(mainIndex))selectModel(mainIndex);
   updateMotionUI();syncDownloadRetry();
 }});
@@ -2791,6 +2791,7 @@ async function openPackage(candidate,pkg,run,save){
     key=candidate;catalog=unlocked;base=pkg.manifestUrl;mainIndex=ui.mainModelIndex;
     catalogDigest=pkg.manifest.catalog.sha256;
     $('#title').textContent=catalog.title;$('#note').textContent=catalog.note;
+    const empty=new Option('选择修订版本','');empty.disabled=true;empty.selected=true;$('#revision-select').append(empty);
     for(const i of indices){const option=document.createElement('option');option.value=String(i);option.textContent=catalog.models[i].label;$('#revision-select').append(option);}
     $('#mode-revision').disabled=!indices.length;$('#view-modes').hidden=false;
     $('#gate').hidden=true;$('#preview').hidden=false;
@@ -2906,4 +2907,16 @@ function sequence270Play(direction){
 $('#sequence270-forward').onclick=()=>sequence270Play(1);$('#sequence270-reverse').onclick=()=>sequence270Play(-1);$('#sequence270-pause').onclick=stopMotion;$('#sequence270-prev').onclick=()=>sequence270Step(-1);$('#sequence270-next').onclick=()=>sequence270Step(1);$('#sequence270-fit').onclick=()=>fitSequence270(false,true);
 $('#sequence270-progress').oninput=()=>sequence270Seek(sequence270.duration*Number($('#sequence270-progress').value)/1000);
 
-restoreDevice();
+const embedded=window!==parent && new URL(location.href).searchParams.get('embed')==='1';
+if(embedded){
+  document.body.classList.add('embedded');
+  window.addEventListener('message',event=>{
+    const candidate=event.data?.key;
+    if(event.origin!==location.origin || event.source!==parent || event.data?.type!=='preview-session')return;
+    if(!(candidate instanceof CryptoKey)||candidate.extractable||candidate.algorithm.name!=='AES-GCM'||candidate.algorithm.length!==256||!candidate.usages.includes('decrypt'))return;
+    if(!catalog && !controller) unlock(candidate,false,true);
+  });
+  parent.postMessage({type:'preview-ready'},location.origin);
+}else{
+  location.replace(new URL('../?workspace=assembly',location.href));
+}
