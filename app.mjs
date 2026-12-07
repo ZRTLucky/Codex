@@ -38326,6 +38326,107 @@ function setView(name) {
   for (const el of document.querySelectorAll("[data-view]")) el.setAttribute("aria-pressed", String(el.dataset.view === name));
   dirty = true;
 }
+const partDisplayGroups = [
+  {
+    label: "机架与侧盖",
+    parts: [
+      [0,"中框"],
+      [1,"U 形面板"],
+      [62,"齿仓盖"],
+      [57,"齿仓盖饰圈"],
+      [48,"轮脚"],
+      [58,"挡线杆"],
+    ]
+  },
+  {
+    label: "线杯组件",
+    parts: [
+      [8,"线杯"],
+      [16,"线杯传动横销"],
+      [17,"线杯轴承"],
+      [63,"线杯变径圈·非齿仓侧"],
+      [64,"线杯变径圈·齿仓侧"],
+    ]
+  },
+  {
+    label: "主轴与泄力",
+    parts: [
+      [4,"主轴"],
+      [3,"主轴内侧轴承"],
+      [6,"大齿下垫片"],
+      [7,"主轴大齿"],
+      [19,"泄力碳片"],
+      [21,"泄力压盘"],
+      [20,"泄力发声盘"],
+      [36,"发声销座"],
+      [37,"发声销"],
+      [38,"发声销弹簧"],
+      [22,"主轴传动套"],
+      [23,"单向轴承"],
+      [24,"主轴外侧轴承"],
+      [25,"碟簧·内片"],
+      [26,"碟簧·外片"],
+      [28,"波形弹簧组"],
+      [27,"泄力六星"],
+      [29,"泄力调节螺母"],
+    ]
+  },
+  {
+    label: "离合与复位",
+    parts: [
+      [14,"按板联动片"],
+      [15,"离合座"],
+      [13,"离合固定垫片"],
+      [11,"小齿托架"],
+      [10,"小齿固定支架"],
+      [54,"小齿托架压簧 A"],
+      [55,"小齿托架压簧 B"],
+      [9,"小齿"],
+      [18,"小齿小头轴承"],
+      [2,"小齿大头轴承"],
+      [68,"小齿大头限位垫片"],
+      [12,"小齿卡簧"],
+      [5,"复位齿盘"],
+      [45,"复位拨杆"],
+      [46,"复位拨杆 POM 垫"],
+      [47,"离合复位扭簧"],
+      [56,"扭簧尼龙套"],
+      [44,"弹性销"],
+    ]
+  },
+  {
+    label: "排线机构",
+    parts: [
+      [49,"T 形线规"],
+      [41,"线规滑座"],
+      [42,"半月销"],
+      [50,"线规夹紧螺钉"],
+      [51,"半月销限位销"],
+      [52,"半月销 O 形圈"],
+      [65,"半月销尾垫"],
+      [39,"麻花棒套"],
+      [40,"麻花棒"],
+      [35,"排线主动齿轮"],
+      [43,"麻花棒从动齿轮"],
+      [66,"麻花棒轴承·非齿仓侧"],
+      [67,"麻花棒轴承·齿仓侧"],
+      [53,"麻花棒端垫片"],
+      [61,"麻花棒卡簧"],
+    ]
+  },
+  {
+    label: "摇臂与握丸",
+    parts: [
+      [30,"摇臂"],
+      [31,"摇臂锁紧帽"],
+      [32,"摇臂止退片"],
+      [33,"握丸轴 A"],
+      [59,"握丸总成 A"],
+      [34,"握丸轴 B"],
+      [60,"握丸总成 B"],
+    ]
+  },
+];
 function mapMotion() {
   const names = model.children;
   model.updateWorldMatrix(true, true);
@@ -38336,40 +38437,58 @@ function mapMotion() {
   const shellMeshes = shellSlots.map((i) => names[i]);
   const id = ["\u4E2D\u6846", "U \u578B\u9762\u677F", "\u7EBF\u676F\u8F6E\u7F18", "\u6309\u677F\u8054\u52A8\u7247", "\u9EBB\u82B1\u68D2\u8F74\u5957", "\u9EBB\u82B1\u68D2", "\u5BFC\u7EBF\u89C4\u5957", "\u534A\u6708\u9500", "T \u578B\u7EBF\u89C4", "\u5939\u7D27\u87BA\u4E1D", "\u9501\u9500", "O \u578B\u5708", "\u6321\u7EBF\u6746", "\u9F7F\u4ED3\u76D6", "\u5C3E\u57AB"];
   shellMeshes.forEach((n, i) => n.traverse((child) => child.userData.hitName = id[i]));
-  const partControls = model.children.map((root, index) => {
-    const meshes = [];
-    root.traverse((n) => {
-      if (!n.isMesh) return;
-      n.material = n.material.clone();
-      meshes.push({ mesh: n, opacity: n.material.opacity, transparent: n.material.transparent, depthWrite: n.material.depthWrite });
-    });
-    const row = document.createElement("div"), show = document.createElement("input"), fade = document.createElement("input"), label = document.createElement("label");
-    row.className = "part-row";
-    show.type = "checkbox";
-    show.checked = true;
-    fade.type = "checkbox";
-    fade.setAttribute("aria-label", setup.slotLabels[index] + " \u534A\u900F");
-    const fadeLabel = document.createElement("label");
-    fadeLabel.append(fade, " \u534A\u900F");
-    $("solo-part").append(new Option(setup.slotLabels[index], String(index)));
-    label.append(show, setup.slotLabels[index]);
-    row.append(label, fadeLabel);
-    $("part-list").append(row);
-    function refresh() {
-      const translucent = fade.checked || [0, 1, 62].includes(index) && $("ghost").checked;
-      for (const { mesh, opacity, transparent, depthWrite } of meshes) {
-        mesh.visible = show.checked;
-        const material = mesh.material;
-        material.transparent = translucent || transparent;
-        material.opacity = translucent ? opacity * 0.24 : opacity;
-        material.depthWrite = translucent ? false : depthWrite;
-        material.needsUpdate = true;
+  const partControls = [];
+  for (const group of partDisplayGroups) {
+    const section = document.createElement("section");
+    section.className = "part-group";
+    const heading = document.createElement("h3");
+    heading.textContent = group.label;
+    section.append(heading);
+    const options = document.createElement("optgroup");
+    options.label = group.label;
+    for (const [index, displayName] of group.parts) {
+      const root = model.children[index];
+      const sourceName = setup.slotLabels[index];
+      const meshes = [];
+      root.traverse((n) => {
+        if (!n.isMesh) return;
+        n.material = n.material.clone();
+        meshes.push({ mesh: n, opacity: n.material.opacity, transparent: n.material.transparent, depthWrite: n.material.depthWrite });
+      });
+      const row = document.createElement("div"), show = document.createElement("input"), fade = document.createElement("input"), label = document.createElement("label");
+      row.className = "part-row";
+      row.dataset.partSlot = String(index);
+      row.title = sourceName;
+      show.type = "checkbox";
+      show.checked = true;
+      fade.type = "checkbox";
+      fade.setAttribute("aria-label", displayName + " 半透");
+      const fadeLabel = document.createElement("label");
+      fadeLabel.append(fade, " 半透");
+      const option = new Option(displayName, String(index));
+      option.title = sourceName;
+      options.append(option);
+      label.append(show, displayName);
+      row.append(label, fadeLabel);
+      section.append(row);
+      function refresh() {
+        const translucent = fade.checked || [0, 1, 62].includes(index) && $("ghost").checked;
+        for (const { mesh, opacity, transparent, depthWrite } of meshes) {
+          mesh.visible = show.checked;
+          const material = mesh.material;
+          material.transparent = translucent || transparent;
+          material.opacity = translucent ? opacity * 0.24 : opacity;
+          material.depthWrite = translucent ? false : depthWrite;
+          material.needsUpdate = true;
+        }
+        renderDirty = true;
       }
-      renderDirty = true;
+      show.onchange = fade.onchange = refresh;
+      partControls[index] = refresh;
     }
-    show.onchange = fade.onchange = refresh;
-    return refresh;
-  });
+    $("part-list").append(section);
+    $("solo-part").append(options);
+  }
   let originalCamera;
   $("solo-part").onchange = () => {
     const selected = $("solo-part").value;

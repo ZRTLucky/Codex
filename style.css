@@ -21,6 +21,8 @@ button[aria-pressed=true]:not(.primary),.stage-tools [aria-expanded=true]{
 }
 .stage-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
 .stage-tools{flex:none}
+.part-group + .part-group{margin-top:12px}
+.part-group h3{margin:0 0 4px;color:var(--muted);font-size:12px;font-weight:650;line-height:1.5}
 .stage-layout{position:relative;min-width:0}
 .stage-panel{
   position:absolute;z-index:1;inset-block:6px;inset-inline-end:8px;
