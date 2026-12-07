@@ -1,4 +1,4 @@
-// 修订缓存/远程预览/383_出线联动远程_20261205/web-383/device-auth.mjs
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/web-386/device-auth.mjs
 var DB = "cad-preview-device-keys";
 var STORE = "keys";
 function database() {
@@ -63,7 +63,7 @@ async function importAccessKey(value, manifest) {
   }
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/contact287.mjs
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/contact287.mjs
 var RAD = Math.PI / 180;
 var EPS = 1e-10;
 var LOW = 0;
@@ -355,8 +355,8 @@ function makeClutchContact(data, { plateRateDegPerSec = 5 } = {}) {
         }));
       }
       const profiles = index === 0 ? [guide, data.bridge] : [guide];
-      const guideGap = Math.min(...profiles.map((profile) => {
-        const es = edges(profile);
+      const guideGap = Math.min(...profiles.map((profile2) => {
+        const es = edges(profile2);
         return inside(c, es) ? 0 : Math.min(...es.map((e) => distanceToEdge(c, e)));
       }));
       return Math.min(guideGap, arcGap) - sleeveRadius;
@@ -679,7 +679,7 @@ function makeClutchContact(data, { plateRateDegPerSec = 5 } = {}) {
   return { initial: (gamma = 0) => pose(LOW, lowPhi, gamma), advancePlate, advanceFreePlate, releaseHigh, advanceCrank, pose, check };
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/coupling287.mjs
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/coupling287.mjs
 var RAD2 = Math.PI / 180;
 var RAMP = 8.6 * Math.tan(48 * RAD2) * RAD2;
 var LOST = 0.073523674529 + 0.351925111495;
@@ -971,11 +971,11 @@ function advanceCoupling(prev, fromClutch, toClutch, spoolDeltaDeg = 0, seatStep
   const path = moved && toClutch.steps?.length ? toClutch.steps : [toClutch];
   const plateInput = toClutch.motionInput === "plate";
   const axis2 = toClutch.gamma !== fromClutch.gamma && (!plateInput || toClutch.q === fromClutch.q) ? "gamma" : "q";
-  const segments = path.map((to, i) => {
+  const segments2 = path.map((to, i) => {
     const from = i ? path[i - 1] : fromClutch;
     return { from, to, extent: Math.abs(to[axis2] - from[axis2]) };
   });
-  const extent = segments.reduce((n, s) => n + s.extent, 0);
+  const extent = segments2.reduce((n, s) => n + s.extent, 0);
   const seatTravel = seatStepMm ?? 0.25 * (extent || Math.abs(spoolDeltaDeg));
   const current = { ...prev, pickup: null, passiveSpoolDeltaDeg: 0, leadInSteps: [], leadInSpring: false };
   function moveLatched(a, b, seat) {
@@ -1100,8 +1100,8 @@ function advanceCoupling(prev, fromClutch, toClutch, spoolDeltaDeg = 0, seatStep
       else moveFree(from, to, manual / count, seat / count);
     }
   }
-  for (const { from, to, extent: run } of segments) {
-    const weight = extent ? run / extent : 1 / segments.length;
+  for (const { from, to, extent: run } of segments2) {
+    const weight = extent ? run / extent : 1 / segments2.length;
     const share = spoolDeltaDeg * weight, seat = seatTravel * weight;
     if (from.q < Q_CLEAR && to.q > Q_CLEAR || from.q > Q_CLEAR && to.q < Q_CLEAR) {
       const t = (Q_CLEAR - from.q) / (to.q - from.q), split = { ...mixPose(from, to, t), q: Q_CLEAR };
@@ -1135,7 +1135,7 @@ function advanceCoupledCrank(contact, clutch, drive, targetGamma, seatTravelMm, 
   return { clutch: { ...clutch, steps }, drive: { ...drive, pickup, passiveSpoolDeltaDeg, leadInSteps } };
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/reset-drive.mjs?v=ratchet20261204
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/reset-drive.mjs?v=ratchet20261204
 var ResetDrive = class {
   constructor(data) {
     this.data = data;
@@ -1195,7 +1195,7 @@ var ResetDrive = class {
   }
 };
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/vendor/package/build/three.core.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/build/three.core.js
 var REVISION = "185";
 var MOUSE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 };
 var TOUCH = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 };
@@ -15982,15 +15982,15 @@ var Curve = class {
    * @param {boolean} [closed=false] - Whether the curve is closed or not.
    * @return {{tangents: Array<Vector3>, normals: Array<Vector3>, binormals: Array<Vector3>}} The Frenet Frames.
    */
-  computeFrenetFrames(segments, closed = false) {
+  computeFrenetFrames(segments2, closed = false) {
     const normal = new Vector3();
     const tangents = [];
     const normals = [];
     const binormals = [];
     const vec = new Vector3();
     const mat = new Matrix4();
-    for (let i = 0; i <= segments; i++) {
-      const u = i / segments;
+    for (let i = 0; i <= segments2; i++) {
+      const u = i / segments2;
       tangents[i] = this.getTangentAt(u, new Vector3());
     }
     normals[0] = new Vector3();
@@ -16013,7 +16013,7 @@ var Curve = class {
     vec.crossVectors(tangents[0], normal).normalize();
     normals[0].crossVectors(tangents[0], vec);
     binormals[0].crossVectors(tangents[0], normals[0]);
-    for (let i = 1; i <= segments; i++) {
+    for (let i = 1; i <= segments2; i++) {
       normals[i] = normals[i - 1].clone();
       binormals[i] = binormals[i - 1].clone();
       vec.crossVectors(tangents[i - 1], tangents[i]);
@@ -16025,12 +16025,12 @@ var Curve = class {
       binormals[i].crossVectors(tangents[i], normals[i]);
     }
     if (closed === true) {
-      let theta = Math.acos(clamp2(normals[0].dot(normals[segments]), -1, 1));
-      theta /= segments;
-      if (tangents[0].dot(vec.crossVectors(normals[0], normals[segments])) > 0) {
+      let theta = Math.acos(clamp2(normals[0].dot(normals[segments2]), -1, 1));
+      theta /= segments2;
+      if (tangents[0].dot(vec.crossVectors(normals[0], normals[segments2])) > 0) {
         theta = -theta;
       }
-      for (let i = 1; i <= segments; i++) {
+      for (let i = 1; i <= segments2; i++) {
         normals[i].applyMatrix4(mat.makeRotationAxis(tangents[i], theta * i));
         binormals[i].crossVectors(tangents[i], normals[i]);
       }
@@ -18185,23 +18185,23 @@ var LatheGeometry = class _LatheGeometry extends BufferGeometry {
    * @param {number} [phiLength=Math.PI*2] - The radian (0 to 2PI) range of the lathed section 2PI is a
    * closed lathe, less than 2PI is a portion.
    */
-  constructor(points = [new Vector2(0, -0.5), new Vector2(0.5, 0), new Vector2(0, 0.5)], segments = 12, phiStart = 0, phiLength = Math.PI * 2) {
+  constructor(points = [new Vector2(0, -0.5), new Vector2(0.5, 0), new Vector2(0, 0.5)], segments2 = 12, phiStart = 0, phiLength = Math.PI * 2) {
     super();
     this.type = "LatheGeometry";
     this.parameters = {
       points,
-      segments,
+      segments: segments2,
       phiStart,
       phiLength
     };
-    segments = Math.floor(segments);
+    segments2 = Math.floor(segments2);
     phiLength = clamp2(phiLength, 0, Math.PI * 2);
     const indices = [];
     const vertices = [];
     const uvs = [];
     const initNormals = [];
     const normals = [];
-    const inverseSegments = 1 / segments;
+    const inverseSegments = 1 / segments2;
     const vertex2 = new Vector3();
     const uv = new Vector2();
     const normal = new Vector3();
@@ -18239,7 +18239,7 @@ var LatheGeometry = class _LatheGeometry extends BufferGeometry {
           prevNormal.copy(curNormal);
       }
     }
-    for (let i = 0; i <= segments; i++) {
+    for (let i = 0; i <= segments2; i++) {
       const phi = phiStart + i * inverseSegments * phiLength;
       const sin = Math.sin(phi);
       const cos = Math.cos(phi);
@@ -18248,7 +18248,7 @@ var LatheGeometry = class _LatheGeometry extends BufferGeometry {
         vertex2.y = points[j].y;
         vertex2.z = points[j].x * cos;
         vertices.push(vertex2.x, vertex2.y, vertex2.z);
-        uv.x = i / segments;
+        uv.x = i / segments2;
         uv.y = j / (points.length - 1);
         uvs.push(uv.x, uv.y);
         const x = initNormals[3 * j + 0] * sin;
@@ -18257,7 +18257,7 @@ var LatheGeometry = class _LatheGeometry extends BufferGeometry {
         normals.push(x, y, z);
       }
     }
-    for (let i = 0; i < segments; i++) {
+    for (let i = 0; i < segments2; i++) {
       for (let j = 0; j < points.length - 1; j++) {
         const base = j + i * points.length;
         const a = base;
@@ -22714,7 +22714,7 @@ if (typeof window !== "undefined") {
   }
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/vendor/package/build/three.module.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/build/three.module.js
 function WebGLAnimation() {
   let context = null;
   let isAnimating = false;
@@ -34168,7 +34168,7 @@ var WebGLRenderer = class {
   }
 };
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/vendor/package/examples/jsm/utils/BufferGeometryUtils.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/examples/jsm/utils/BufferGeometryUtils.js
 function toTrianglesDrawMode(geometry, drawMode) {
   if (drawMode === TrianglesDrawMode) {
     console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.");
@@ -34224,7 +34224,7 @@ function toTrianglesDrawMode(geometry, drawMode) {
   }
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/vendor/package/examples/jsm/utils/SkeletonUtils.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/examples/jsm/utils/SkeletonUtils.js
 function clone(source) {
   const sourceLookup = /* @__PURE__ */ new Map();
   const cloneLookup = /* @__PURE__ */ new Map();
@@ -34254,7 +34254,7 @@ function parallelTraverse(a, b, callback) {
   }
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/vendor/package/examples/jsm/loaders/GLTFLoader.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/examples/jsm/loaders/GLTFLoader.js
 var GLTFLoader = class extends Loader {
   /**
    * Constructs a new glTF loader.
@@ -36788,7 +36788,7 @@ function addPrimitiveAttributes(geometry, primitiveDef, parser) {
   });
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/vendor/package/examples/jsm/controls/OrbitControls.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/vendor/package/examples/jsm/controls/OrbitControls.js
 var _changeEvent = { type: "change" };
 var _startEvent = { type: "start" };
 var _endEvent = { type: "end" };
@@ -37698,7 +37698,47 @@ function interceptControlUp(event) {
   }
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/line.js?v=2
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/spool-surface.js
+var spoolSurface = Object.freeze({
+  "centerX": 0,
+  "centerY": 0,
+  "centerZ": 0.669999999999999,
+  "coreRadius": 11.74,
+  "flangeRadius": 14.875,
+  "grooveMinZ": -8.780000000000005,
+  "grooveMaxZ": 10.120000000000003,
+  "negativeFlangeMinZ": -10.480000000000002,
+  "positiveFlangeMaxZ": 11.820000000000004,
+  "edgeRadius": 0
+});
+
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/spool.js
+var minimumFillRadius = (lineRadius) => spoolSurface.coreRadius + lineRadius;
+var constrainLineFill = (requested, lineRadius) => Math.max(requested, minimumFillRadius(lineRadius));
+var segments = 96;
+var profile = [-0.5, -0.5, 0.5, 0.5, -0.5];
+var innerRadius = spoolSurface.coreRadius / Math.cos(Math.PI / segments);
+function makeLinePackGeometry() {
+  const geometry = new LatheGeometry(profile.map((y) => new Vector2(1, y)), segments);
+  const uv = geometry.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, profile[i % profile.length] + 0.5);
+  uv.needsUpdate = true;
+  updateLinePackGeometry(geometry, spoolSurface.coreRadius + 0.28);
+  return geometry;
+}
+function updateLinePackGeometry(geometry, outerRadius) {
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i++) {
+    const row = i % profile.length, angle3 = Math.floor(i / profile.length) * 2 * Math.PI / segments;
+    const r = row === 1 || row === 2 ? outerRadius : innerRadius;
+    position.setXYZ(i, r * Math.sin(angle3), profile[row], r * Math.cos(angle3));
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+}
+
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/line.js?v=386-surface
 var v = (x, y, z = 0) => new Vector3(x, y, z);
 function aperture(name, center, normal, radii, radius, type = "ellipse") {
   const z = v(0, 0, 1);
@@ -37714,10 +37754,25 @@ function aperture(name, center, normal, radii, radius, type = "ellipse") {
   };
 }
 function payoutTangent(radius, target, z) {
-  const { x, y } = target;
+  const x = target.x - spoolSurface.centerX, y = target.y - spoolSurface.centerY;
   const distance = Math.hypot(x, y);
   const angle3 = Math.atan2(y, x) - Math.acos(MathUtils.clamp(radius / distance, -1, 1));
-  return v(radius * Math.cos(angle3), radius * Math.sin(angle3), z);
+  return v(spoolSurface.centerX + radius * Math.cos(angle3), spoolSurface.centerY + radius * Math.sin(angle3), z);
+}
+function tracePath(aps, end, fill, axialTravel, radius) {
+  const surfaceFill = constrainLineFill(fill, radius);
+  let start = payoutTangent(surfaceFill, aps[0].center, axialTravel);
+  let path = solvePath(aps, start, end);
+  for (let i = 0; i < 4; i++) {
+    const guard2 = guardRoute(start, path[1], radius);
+    const next = payoutTangent(surfaceFill, guard2.via[0] ?? path[1], axialTravel);
+    if (!guard2.via.length && start.distanceTo(next) < 2e-4) break;
+    start = next;
+    path = solvePath(aps, guard2.via.at(-1) ?? start, end);
+  }
+  const guard = guardRoute(start, path[1], radius);
+  if (!guard.via.length) path[0] = start;
+  return { path, guard, poly: guard.via.length ? [start, ...guard.via, ...path.slice(1)] : path };
 }
 function slot(name, x, ring, axialShift) {
   const yCenter = 13.8;
@@ -37882,7 +37937,7 @@ function guardRoute(a, b, lineRadius) {
   return { via, clearance, bend: Math.abs(MathUtils.radToDeg(angle3)) };
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/winding.js?v=ratchet20261204
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/winding.js?v=ratchet20261204
 var spoolPerHandle = 184 / 25;
 var payoutReversals = 5;
 var turn = 2 * Math.PI;
@@ -37966,7 +38021,7 @@ var Winding = class {
   }
 };
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/collision.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/collision.js
 var trees = /* @__PURE__ */ new WeakMap();
 var leafSize = 12;
 var axes = ["x", "y", "z"];
@@ -38076,12 +38131,16 @@ function firstContact(part2, origin, direction, near, far) {
   return best;
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/view.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/view.js
 var $ = (id) => document.getElementById(id);
 var pressureEnd = 0.2;
 var axis = v(0, 0, 1);
 var mainShaft = v(-19.24708663545, -10.65596809527, 0);
-var spool = { coreRadius: 11.74, flangeRadius: 14.875, width: 18.9 - 0.2 };
+var spool = {
+  coreRadius: spoolSurface.coreRadius,
+  flangeRadius: spoolSurface.flangeRadius,
+  width: spoolSurface.grooveMaxZ - spoolSurface.grooveMinZ - 0.2
+};
 var fullHeadroom = 1;
 var packing2 = 0.85;
 var originalFill = 12.7;
@@ -38159,8 +38218,8 @@ function sleeve(x0, x1, r, material) {
   stick(m, v(x0, yRod, zRod), v(x1, yRod, zRod), r);
   return m;
 }
-function turnedProfile(profile, material) {
-  const points = profile.map(([x, r]) => new Vector2(r, x));
+function turnedProfile(profile2, material) {
+  const points = profile2.map(([x, r]) => new Vector2(r, x));
   const mesh = part(new LatheGeometry(points, 64), material);
   mesh.position.set(0, yRod, zRod);
   mesh.rotation.z = -Math.PI / 2;
@@ -38372,7 +38431,7 @@ function makeLinePack() {
   map.generateMipmaps = true;
   map.needsUpdate = true;
   return part(
-    new CylinderGeometry(1, 1, 1, 96),
+    makeLinePackGeometry(),
     new MeshStandardMaterial({ color: 5475206, roughness: 0.72, map })
   );
 }
@@ -38462,20 +38521,6 @@ function rowTable(rows, clearance, pressed) {
   gap.textContent = `\u6321\u7EBF\u6746\u76F4\u7EBF\u9884\u4F30\u51C0\u9699 ${clearance.toFixed(2)} mm` + (clearance <= 8e-3 ? "\uFF0C\u8D70\u7EBF\u5DF2\u7ED5\u8FC7\u6746\u9876\u3002" : "\u3002") + (rows.some((r) => r.kind === "hit") ? " \u7EA2\u70B9\u4E3A\u73B0\u6709\u5019\u9009\u8DEF\u5F84\u7684\u51E0\u4F55\u5E72\u6D89\uFF0C\u540E\u7EED\u6469\u64E6\u4ECD\u9700\u8FDB\u4E00\u6B65\u6C42\u89E3\u3002" : "");
   out.append(gap);
 }
-function tracePath(aps, end, fill, axialTravel, radius) {
-  let start = payoutTangent(fill, aps[0].center, axialTravel);
-  let path = solvePath(aps, start, end);
-  for (let i = 0; i < 4; i++) {
-    const guard2 = guardRoute(start, path[1], radius);
-    const next = payoutTangent(fill, guard2.via[0] ?? path[1], axialTravel);
-    if (!guard2.via.length && start.distanceTo(next) < 2e-4) break;
-    start = next;
-    path = solvePath(aps, guard2.via.at(-1) ?? start, end);
-  }
-  const guard = guardRoute(start, path[1], radius);
-  if (!guard.via.length) path[0] = start;
-  return { path, guard, poly: guard.via.length ? [start, ...guard.via, ...path.slice(1)] : path };
-}
 function captureProbe(gate, points) {
   for (let i = 1; i < points.length; i++) {
     const from = points[i - 1].clone().sub(gate.center), to = points[i].clone().sub(gate.center);
@@ -38509,9 +38554,11 @@ function solve() {
   const castElevation = Number($("elevation").value);
   const height = MathUtils.degToRad(linked ? MathUtils.lerp(-32, castElevation, press) : castElevation);
   const returning = linked && play?.kind === "return";
-  const initialFill = fullFill ? spool.flangeRadius - fullHeadroom - radius : Number($("fill").value);
+  const initialFill = constrainLineFill(fullFill ? spool.flangeRadius - fullHeadroom - radius : Number($("fill").value), radius);
+  $("fill").min = minimumFillRadius(radius).toFixed(3);
+  $("fill").value = initialFill;
   const initialOuter = initialFill + radius;
-  const minimum = Math.min(initialOuter, spool.coreRadius + diameter);
+  const minimum = spool.coreRadius + diameter;
   const squarePerMm = diameter ** 2 / (4 * spool.width * packing2);
   const outerAt = (length) => Math.min(
     spool.flangeRadius - 0.1,
@@ -38548,7 +38595,8 @@ function solve() {
   move(moving.spool, rotation(center, spin));
   pack.rotation.set(Math.PI / 2, spin, 0);
   pack.position.z = setup.spoolCenterZ;
-  pack.scale.set(outer, spool.width, outer);
+  updateLinePackGeometry(pack.geometry, outer);
+  pack.scale.set(1, spool.width, 1);
   pack.material.map.repeat.y = spool.width / diameter;
   reel.updateMatrixWorld(true);
   const flex = (linked ? -32 * (1 - press) : 0) + 56 * Math.sin(fraction * Math.PI) * (1 - 0.45 * fraction);
@@ -38769,13 +38817,14 @@ async function init(assets) {
   setup = m;
   throat = a;
   mechanics = new ResetDrive(setup.resetContact);
+  if (Math.abs(setup.spoolCenterZ - spoolSurface.centerZ) > 1e-6) throw Error("\u7EBF\u676F\u5B9E\u9645\u69FD\u9762\u4E0E\u8FD0\u52A8\u4E2D\u9762\u672A\u5BF9\u9F50");
   model = g.scene;
   reel = new Group();
   reel.rotation.x = Math.PI / 2;
   reel.scale.setScalar(1e3);
   reel.add(model);
   scene.add(reel);
-  if (model.children.length !== setup.slotLabels.length || model.children.some((n, i) => n.userData.slot !== i || n.userData.stepLabel !== setup.slotLabels[i])) throw Error("383 \u8FD0\u52A8\u4E0E\u96F6\u4EF6\u7F16\u53F7\u672A\u914D\u5BF9");
+  if (model.children.length !== setup.slotLabels.length || model.children.some((n, i) => n.userData.slot !== i || n.userData.stepLabel !== setup.slotLabels[i])) throw Error("386 \u8FD0\u52A8\u4E0E\u96F6\u4EF6\u7F16\u53F7\u672A\u914D\u5BF9");
   mapMotion();
   makeRod();
   gapMarker = part(tube, gapMat);
@@ -38972,12 +39021,12 @@ async function init(assets) {
   requestAnimationFrame(frame);
 }
 
-// 修订缓存/远程预览/383_出线联动远程_20261205/src/remote-app.js
+// 修订缓存/装配核对/386_棒套对称与槽面走线_20261207/publication/staged-src/remote-app.js
 var $2 = (id) => document.getElementById(id);
 var decoder = new TextDecoder();
 var encoder = new TextEncoder();
 var page = location.origin + location.pathname;
-var lockFlag = "cad383-preview-locked";
+var lockFlag = "cad386-preview-locked";
 var busy = false;
 function status(message, error2 = false) {
   $2("auth-status").textContent = message;
@@ -39045,14 +39094,14 @@ async function modelBytes(entry, key, manifestUrl) {
 async function open(key, pkg, remember) {
   const { manifest, manifestUrl } = pkg;
   const catalog = JSON.parse(decoder.decode(await decrypt(manifest.catalog, "rp1:" + manifest.packageId + ":catalog", key, manifestUrl)));
-  requireValue(catalog.packageId === manifest.packageId && catalog.models?.length === 1 && catalog.models[0].label.includes("383"));
+  requireValue(catalog.packageId === manifest.packageId && catalog.models?.length === 1 && catalog.models[0].label.includes("386"));
   status("\u89E3\u5BC6\u6A21\u578B\u5E76\u51C6\u5907\u8D70\u7EBF\u2026");
   const model2 = await modelBytes(catalog.models[0], key, manifestUrl);
   const view = new DataView(model2), size = view.getUint32(12, true);
   requireValue(view.getUint32(0, true) === 1179937895 && view.getUint32(16, true) === 1313821514 && size > 0);
   const gltf = JSON.parse(decoder.decode(new Uint8Array(model2, 20, size)));
-  const assets = gltf.extras?.cad383;
-  requireValue(assets?.motion?.slotLabels?.length === 66 && Array.isArray(assets.apertures));
+  const assets = gltf.extras?.cad386;
+  requireValue(assets?.motion?.slotLabels?.length === 68 && Array.isArray(assets.apertures));
   $2("title").textContent = catalog.title;
   $2("note").textContent = catalog.note;
   $2("gate").hidden = true;
@@ -39062,7 +39111,7 @@ async function open(key, pkg, remember) {
     await rememberKey(pkg.scope, page, key);
     $2("forget-device").hidden = false;
   }
-  status("383 \u5DF2\u52A0\u8F7D");
+  status("386 \u5DF2\u52A0\u8F7D");
   sessionStorage.removeItem(lockFlag);
 }
 async function packageInfo() {
