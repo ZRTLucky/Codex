@@ -38957,12 +38957,12 @@ function solve() {
     tipContact: tipContact?.text
   };
 }
-function drawFlow(now) {
+function drawFlow() {
   for (let i = 0; i < 8; i++) {
     const mesh = flow[i] ?? (flow[i] = part(markerGeo, lineMat));
     mesh.visible = !!last && !last.empty && !last.blocked && (last.winding || last.pressed && play?.kind === "cast" && last.fraction < 1);
     if (!mesh.visible) continue;
-    let measure = ((last.winding ? -now * windSpeedMultiplier * 0.16 : window.castInspection.paid) + i * 91) % 650;
+    let measure = (window.castInspection.paid - winding.stored + i * 91) % 650;
     if (measure < 0) measure += 650;
     const pts = last.poly;
     for (let j = 1; j < pts.length; j++) {
@@ -39354,7 +39354,7 @@ async function init(assets) {
     }
     controls.update();
     if (renderDirty) {
-      drawFlow(now);
+      drawFlow();
       if (previewSlots === null) renderer.render(scene, camera);
       else {
         const overlays = scene.children.filter((node) => !node.isLight && node !== reel);
