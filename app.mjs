@@ -38196,11 +38196,14 @@ var moving = {};
 var last = null;
 var renderDirty = true;
 var linked = new URLSearchParams(window.location.search).get("mode") !== "manual";
+var coupled = linked;
 var winding = new Winding();
 var mechanics;
 var spoolSeatDegrees = 0;
 var manualLay = { handle: 0, turns: 0 };
 var soloPart = null;
+var previewSlots = null;
+var resetPartsView;
 var box = $("viewport");
 function part(geo, material, parent = scene) {
   const m = new Mesh(geo, material);
@@ -38444,8 +38447,6 @@ function mapMotion() {
     const heading = document.createElement("h3");
     heading.textContent = group.label;
     section.append(heading);
-    const options = document.createElement("optgroup");
-    options.label = group.label;
     for (const [index, displayName] of group.parts) {
       const root = model.children[index];
       const sourceName = setup.slotLabels[index];
@@ -38455,21 +38456,26 @@ function mapMotion() {
         n.material = n.material.clone();
         meshes.push({ mesh: n, opacity: n.material.opacity, transparent: n.material.transparent, depthWrite: n.material.depthWrite });
       });
-      const row = document.createElement("div"), show = document.createElement("input"), fade = document.createElement("input"), label = document.createElement("label");
+      const row = document.createElement("div"), show = document.createElement("input"), fade = document.createElement("input"), label = document.createElement("label"), select = document.createElement("button");
       row.className = "part-row";
       row.dataset.partSlot = String(index);
       row.title = sourceName;
       show.type = "checkbox";
       show.checked = true;
+      show.setAttribute("aria-label", displayName + " 显示");
+      label.className = "part-visibility";
       fade.type = "checkbox";
       fade.setAttribute("aria-label", displayName + " 半透");
       const fadeLabel = document.createElement("label");
       fadeLabel.append(fade, " 半透");
-      const option = new Option(displayName, String(index));
-      option.title = sourceName;
-      options.append(option);
-      label.append(show, displayName);
-      row.append(label, fadeLabel);
+      select.type = "button";
+      select.className = "part-select";
+      select.dataset.partSelect = String(index);
+      select.textContent = displayName;
+      select.title = sourceName;
+      select.setAttribute("aria-pressed", "false");
+      label.append(show);
+      row.append(label, select, fadeLabel);
       section.append(row);
       function refresh() {
         const translucent = fade.checked || [0, 1, 62].includes(index) && $("ghost").checked;
@@ -38487,26 +38493,76 @@ function mapMotion() {
       partControls[index] = refresh;
     }
     $("part-list").append(section);
-    $("solo-part").append(options);
   }
+  const groupSlots = partDisplayGroups.map(group => group.parts.map(([slot]) => slot));
+  const allSlots = groupSlots.flat();
+  const categorySlots = {
+    assembly: null,
+    drive: [8, 16, 17, ...groupSlots[2], ...groupSlots[3], ...groupSlots[4], 30],
+    main: groupSlots[2],
+    pinion: [9, 2, 18, 68, 12, 10, 11, 54, 55],
+    worm: [40, 39, 35, 43, 66, 67, 53, 61, 41, 42, 49, 50, 51, 52, 65],
+    shell: [...groupSlots[0], 63, 64],
+    part: allSlots
+  };
+  const rows = Array.from($("part-list").querySelectorAll(".part-row"));
+  const buttons = Array.from($("part-list").querySelectorAll("[data-part-select]"));
+  const rowsBySlot = new Map(rows.map(row => [Number(row.dataset.partSlot), row]));
   let originalCamera;
-  $("solo-part").onchange = () => {
-    const selected = $("solo-part").value;
-    if (selected !== "") {
-      if (soloPart === null) originalCamera = [camera.position.clone(), controls.target.clone()];
-      soloPart = Number(selected);
-      const sphere = new Box3().setFromObject(names[soloPart]).getBoundingSphere(new Sphere());
+  function showSelection(slots) {
+    previewSlots = slots;
+    if (slots === null) {
+      if (originalCamera) {
+        camera.position.copy(originalCamera[0]);
+        controls.target.copy(originalCamera[1]);
+        originalCamera = undefined;
+      }
+    } else {
+      if (!originalCamera) originalCamera = [camera.position.clone(), controls.target.clone()];
+      model.updateWorldMatrix(true, true);
+      const bounds = new Box3();
+      for (const slot of slots) bounds.union(new Box3().setFromObject(names[slot]));
+      const sphere = bounds.getBoundingSphere(new Sphere());
       const direction = camera.position.clone().sub(controls.target).normalize();
       controls.target.copy(sphere.center);
       camera.position.copy(sphere.center).addScaledVector(direction, Math.max(18, sphere.radius * 3.7 / Math.min(1, camera.aspect)));
-    } else if (soloPart !== null) {
-      soloPart = null;
-      camera.position.copy(originalCamera[0]);
-      controls.target.copy(originalCamera[1]);
     }
+    buttons.forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.partSelect) === soloPart)));
     controls.update();
     renderDirty = true;
+  }
+  function updateCategory() {
+    const category = $("part-category").value;
+    const slots = categorySlots[category];
+    const groups = category === "assembly" || category === "part" ? partDisplayGroups : [{
+      label: $("part-category").selectedOptions[0].textContent,
+      parts: slots.map(slot => [slot])
+    }];
+    const sections = groups.map(group => {
+      const section = document.createElement("section");
+      section.className = "part-group";
+      const heading = document.createElement("h3");
+      heading.textContent = group.label;
+      section.append(heading);
+      for (const [slot] of group.parts) section.append(rowsBySlot.get(slot));
+      return section;
+    });
+    $("part-list").replaceChildren(...sections);
+    soloPart = category === "part" ? soloPart ?? allSlots[0] : null;
+    showSelection(soloPart === null ? slots : [soloPart]);
+  }
+  $("part-category").onchange = updateCategory;
+  for (const button of buttons) button.onclick = () => {
+    const slot = Number(button.dataset.partSelect);
+    const category = $("part-category").value;
+    soloPart = soloPart === slot && category !== "part" ? null : slot;
+    showSelection(soloPart === null ? categorySlots[category] : [soloPart]);
   };
+  resetPartsView = () => {
+    $("part-category").value = "assembly";
+    updateCategory();
+  };
+  updateCategory();
   $("ghost").onchange = () => [0, 1, 62].forEach((i) => partControls[i]());
   for (const node of shellMeshes) node.traverse((n) => {
     if (n.isMesh) n.material.side = DoubleSide;
@@ -38675,25 +38731,25 @@ function solve() {
   const press = MathUtils.clamp(phase / pressureEnd, 0, 1);
   const fraction = MathUtils.clamp((phase - pressureEnd) / (1 - pressureEnd), 0, 1);
   const passiveTurn = mechanics.setPlate(sampleMotion(press, "input_deg"));
-  if (linked) winding.handle += passiveTurn;
+  if (coupled) winding.handle += passiveTurn;
   const flip = MathUtils.degToRad(sampleMotion(press, "guide_flip_deg"));
   const full = MathUtils.degToRad(setup.samples.at(-1).guide_flip_deg);
   const worm = v(...setup.worm_axis_mm), center = v(0, 0, 0);
   const stop = Number($("guide").value);
   const pressedShift = stop < 0 ? MathUtils.lerp(0.246967, 0.574747, stop + 1) : MathUtils.lerp(0.574747, -0.246967, stop);
-  const guideZ = linked ? guideStation(winding.handle, MathUtils.radToDeg(flip)) : stop * 9.45 + press * pressedShift;
+  const guideZ = coupled ? guideStation(winding.handle, MathUtils.radToDeg(flip)) : stop * 9.45 + press * pressedShift;
   const diameter = Number($("diam").value), radius = diameter / 2;
   const maxTake = Math.min(9.16, spool.width / 2 - radius);
   const castElevation = Number($("elevation").value);
-  const height = MathUtils.degToRad(linked ? MathUtils.lerp(-32, castElevation, press) : castElevation);
-  const returning = linked && play?.kind === "return";
+  const height = MathUtils.degToRad(coupled ? MathUtils.lerp(-32, castElevation, press) : castElevation);
+  const returning = play?.kind === "return";
   const capacity = Number($("fill").value);
   const { minimum, squarePerMm, fullMm, initialMm } = lineCapacity(diameter, capacity);
   const initialFill = Math.sqrt(minimum ** 2 + squarePerMm * initialMm) - radius;
   const stored = winding.stored;
   const loadedMm = MathUtils.clamp(initialMm + stored, 0, fullMm);
   const loadedOuter = Math.sqrt(minimum ** 2 + squarePerMm * loadedMm);
-  const station = (turns2) => linked ? winding.station(winding.spool - turns2, maxTake) : MathUtils.clamp(guideStation(manualLay.handle - (turns2 - manualLay.turns) / spoolPerHandle), -maxTake, maxTake);
+  const station = (turns2) => coupled ? winding.station(winding.spool - turns2, maxTake) : MathUtils.clamp(guideStation(manualLay.handle - (turns2 - manualLay.turns) / spoolPerHandle), -maxTake, maxTake);
   const payout = payoutAt(returning ? 0 : fraction, loadedOuter, minimum, radius, squarePerMm);
   const { paid, turns, outer } = payout;
   const unwind = turns * 2 * Math.PI;
@@ -38703,7 +38759,7 @@ function solve() {
   const spin = -2 * Math.PI * winding.spool + MathUtils.degToRad(spoolSeatDegrees) + unwind;
   move(moving.input, rotation(center, MathUtils.degToRad(sampleMotion(press, "input_deg"))));
   move(moving.sleeve, rotation(worm, flip));
-  move(moving.worm, rotation(worm, linked ? -4 * Math.PI * winding.handle : 0));
+  move(moving.worm, rotation(worm, coupled ? -4 * Math.PI * winding.handle : 0));
   move(moving.crank, rotation(mainShaft, MathUtils.degToRad(mechanics.pose.gamma)));
   const pawl = mechanics.pawl(), pivot = setup.reengagement.pawlPivotLowXY;
   move(moving.pawl, new Matrix4().makeTranslation(pawl.x - pivot[0], pawl.y - pivot[1], 0).multiply(rotation(v(...pivot), MathUtils.degToRad(pawl.angle))));
@@ -38723,7 +38779,7 @@ function solve() {
   pack.visible = !empty;
   pack.material.map.repeat.y = spool.width / diameter;
   reel.updateMatrixWorld(true);
-  const flex = (linked ? -32 * (1 - press) : 0) + 56 * Math.sin(fraction * Math.PI) * (1 - 0.45 * fraction);
+  const flex = (coupled ? -32 * (1 - press) : 0) + 56 * Math.sin(fraction * Math.PI) * (1 - 0.45 * fraction);
   const previousTipY = rings.at(-1).group.position.y;
   const rod = rodGuides(flex, diameter);
   if (mode === "tip") {
@@ -38743,7 +38799,7 @@ function solve() {
   let aps = [...slots, ...rod];
   const span = 180 + Math.min(800, Math.max(0, paid - stored) * 0.55);
   const outside = v(-span * Math.cos(height), span * Math.sin(height), 0);
-  const end = linked ? rod.at(-1).center.clone().add(outside) : v(tip + outside.x, yRod + flex + 5 + outside.y, zRod);
+  const end = coupled ? rod.at(-1).center.clone().add(outside) : v(tip + outside.x, yRod + flex + 5 + outside.y, zRod);
   const axialTravel = station(turns) + setup.spoolCenterZ;
   let route, probe = null;
   const slotAtHome = (x, y, depth, width) => aperture(
@@ -38754,7 +38810,7 @@ function solve() {
     radius,
     "line"
   );
-  if (linked && press < 0.6) {
+  if (coupled && press < 0.6) {
     const gate = slotAtHome(-30.56644, 14, 2.5, 0.65);
     const openHalf = Math.max(...throat[0].radii[apertureSize].map(([, z]) => Math.abs(z)));
     const slidingWidth = gate.b + (openHalf - gate.b) * press / 0.6;
@@ -38782,7 +38838,7 @@ function solve() {
     gate.captureEvent = capturedNow ? winding.capture : null;
     aps = winding.capture === "pending" ? rod : [gate, ...rod];
   }
-  if (press <= 1e-3 && (!linked || winding.capture !== "pending")) {
+  if (press <= 1e-3 && (!coupled || winding.capture !== "pending")) {
     const home = [slotAtHome(-27, 13, 1, 0.63), slotAtHome(-33, 13, 1, 0.63)];
     const infeed = slotAtHome(-22.7, 13, 1.14, 22);
     infeed.name = "T \u89C4\u5165\u7EBF\u5507";
@@ -38794,7 +38850,7 @@ function solve() {
   const gap = firstGap.gap;
   gapMarker.visible = !empty && mode === "first" && gap > 0.02;
   if (gapMarker.visible) stick(gapMarker, firstGap.p.clone().lerp(firstGap.rim, radius / (gap + radius)), firstGap.rim, 0.075);
-  const ringRows = pressed || linked || press <= 1e-3 ? guideContacts(aps, path) : [];
+  const ringRows = pressed || coupled || press <= 1e-3 ? guideContacts(aps, path) : [];
   const contacts = /* @__PURE__ */ new Map();
   for (const row of ringRows) {
     if (row.name === "\u7AFF\u5BFC\u73AF 1") row.p = firstGap.rim;
@@ -38808,7 +38864,7 @@ function solve() {
       kind: "touch"
     });
   }
-  if ((pressed || linked || press <= 1e-3) && guard.via.length) contacts.set("\u6321\u7EBF\u6746", { name: "\u6321\u7EBF\u6746", text: "\u6746\u9876", p: guard.via[4], bend: guard.bend, kind: "touch" });
+  if ((pressed || coupled || press <= 1e-3) && guard.via.length) contacts.set("\u6321\u7EBF\u6746", { name: "\u6321\u7EBF\u6746", text: "\u6746\u9876", p: guard.via[4], bend: guard.bend, kind: "touch" });
   const bad = pressed || press <= 1e-3 ? geometryHits(poly, radius) : [];
   if (bad.some((x) => x.name === "T \u578B\u7EBF\u89C4")) contacts.delete("T \u578B\u7EBF\u89C4");
   const rows = [...bad, ...[...contacts.values()].sort((a, b) => (b.bend ?? 0) - (a.bend ?? 0))];
@@ -38819,7 +38875,7 @@ function solve() {
   else if (returning) state = mechanics.drive.engaged ? "横销已入槽 · 传动收线" : mechanics.pose.q > play.startQ + 0.01 ? "导杆推回离合 · 横销待入槽" : mechanics.pose.contact ? "复位齿盘推动导杆" : "摇臂带动复位齿盘找齿";
   else if (play?.kind === "wind") state = "收线中";
   else if (play?.kind === "cast") state = "放线中";
-  else if (phase <= 0) state = linked ? fullCup ? "已收满" : "等待收线" : "待按板";
+  else if (phase <= 0) state = fullCup ? "已收满" : coupled ? "等待收线" : "待按板";
   else if (!pressed) state = "按板压下中";
   else if (empty) state = "已清杯";
   else if (castRun?.finished) state = "已放到目标米数";
@@ -38834,11 +38890,13 @@ function solve() {
   $("retrieve").disabled = !retrieving && phase <= 0 && fullCup;
   $("retrieve").textContent = retrieving ? "暂停收线" : "收线";
   $("raise-plate").disabled = phase <= 0 || returning || play?.kind === "press";
+  const manualControlsLocked = linked || returning || play?.kind === "wind";
+  $("phase").disabled = $("guide").disabled = $("take").disabled = manualControlsLocked;
   $("phase").value = phase;
   $("progress-label").textContent = Math.round(fraction * 100) + "%";
   $("guide-label").textContent = (guideZ + setup.spoolCenterZ).toFixed(2) + " mm";
   $("take-label").textContent = axialTravel.toFixed(2) + " mm";
-  if (linked) {
+  if (coupled) {
     $("guide").value = guideZ / 9.45;
     $("take").value = (axialTravel - setup.spoolCenterZ) / maxTake;
   }
@@ -38853,8 +38911,8 @@ function solve() {
   $("payout-status").textContent = transferLabel + " " + (lineTransfer.mm / 1e3).toFixed(2) + " m";
   $("elevation-label").textContent = $("elevation").value + "\xB0";
   const tipContact = rows.find((row) => row.name === "\u9876\u73AF");
-  $("winding-status").textContent = linked ? `\u6447\u81C2 ${(mechanics.pose.gamma / 360).toFixed(2)} \u5708 \xB7 ${returning ? "\u4E3B\u8F74\u5E26\u52A8\u9EBB\u82B1\u68D2" : pressed ? "\u6392\u7EBF\u505C\u4F4D\u9501\u5B9A" : "\u4E24\u5708\u4E00\u4E2A\u5355\u7A0B"}` + (tipContact ? ` \xB7 \u9876\u73AF${tipContact.text}` : "") : "";
-  $("capture-status").textContent = !linked ? "" : winding.capture === "pending" ? returning ? "\u68C0\u67E5\u7FFB\u8F6C\u80FD\u5426\u56DE\u69FD" : "\u7EBF\u5728\u69FD\u5916\uFF0C\u7B49\u5F85\u7EBF\u89C4\u6A2A\u79FB" : winding.capture === "guiding" ? "\u7EBF\u6CBF V \u7FFC\u6ED1\u5411\u6536\u7EBF\u69FD" : pressed ? "\u653E\u7EBF\u4ECE\u672B\u5708\u5012\u5E8F\u8BFB\u53D6\uFF0C\u7EBF\u89C4\u505C\u4F4D\u9501\u5B9A" : { initial: "\u9C7C\u7EBF\u5728\u6536\u7EBF\u69FD\u5185", flip: "\u5DF2\u968F\u7FFB\u8F6C\u56DE\u69FD", sweep: "\u5DF2\u968F\u6A2A\u79FB\u56DE\u69FD" }[winding.capture];
+  $("winding-status").textContent = coupled ? `\u6447\u81C2 ${(mechanics.pose.gamma / 360).toFixed(2)} \u5708 \xB7 ${returning ? "\u4E3B\u8F74\u5E26\u52A8\u9EBB\u82B1\u68D2" : pressed ? "\u6392\u7EBF\u505C\u4F4D\u9501\u5B9A" : "\u4E24\u5708\u4E00\u4E2A\u5355\u7A0B"}` + (tipContact ? ` \xB7 \u9876\u73AF${tipContact.text}` : "") : "";
+  $("capture-status").textContent = !coupled ? "" : winding.capture === "pending" ? returning ? "\u68C0\u67E5\u7FFB\u8F6C\u80FD\u5426\u56DE\u69FD" : "\u7EBF\u5728\u69FD\u5916\uFF0C\u7B49\u5F85\u7EBF\u89C4\u6A2A\u79FB" : winding.capture === "guiding" ? "\u7EBF\u6CBF V \u7FFC\u6ED1\u5411\u6536\u7EBF\u69FD" : pressed ? "\u653E\u7EBF\u4ECE\u672B\u5708\u5012\u5E8F\u8BFB\u53D6\uFF0C\u7EBF\u89C4\u505C\u4F4D\u9501\u5B9A" : { initial: "\u9C7C\u7EBF\u5728\u6536\u7EBF\u69FD\u5185", flip: "\u5DF2\u968F\u7FFB\u8F6C\u56DE\u69FD", sweep: "\u5DF2\u968F\u6A2A\u79FB\u56DE\u69FD" }[winding.capture];
   last = { poly, fraction, pressed, empty, blocked: bad.length > 0, winding: play?.kind === "wind" };
   window.castInspection = {
     phase,
@@ -38888,6 +38946,7 @@ function solve() {
     tguideMatrix: model.children[49].matrixWorld.toArray(),
     tailShimMatrix: model.children[65].matrixWorld.toArray(),
     linked,
+    coupled,
     unwind,
     turns,
     handleTurns: winding.handle,
@@ -39021,14 +39080,15 @@ async function init(assets) {
   applyStudioRenderA();
   gapMarker = part(tube, gapMat);
   const requestedView = new URLSearchParams(window.location.search).get("view");
-  setView(["mount", "negative", "detail", "whole", "top", "seat", "first", "tip", "assembly"].includes(requestedView) ? requestedView : "mount");
+  setView(["mount", "negative", "detail", "whole", "top", "seat", "first", "tip", "assembly"].includes(requestedView) ? requestedView : "assembly");
   pack = makeLinePack();
   function updateWorkflow() {
-    $("phase").disabled = linked;
+    const locked = linked || play?.kind === "return" || play?.kind === "wind";
+    $("phase").disabled = locked;
     $("retrieve").hidden = false;
     $("reset").disabled = false;
-    $("guide").disabled = linked;
-    $("take").disabled = linked;
+    $("guide").disabled = locked;
+    $("take").disabled = locked;
     for (const button of document.querySelectorAll("[data-workflow]")) {
       button.setAttribute("aria-pressed", String(button.dataset.workflow === "cycle" === linked));
     }
@@ -39065,13 +39125,12 @@ async function init(assets) {
     windPaused = false;
     castRun = null;
     const { guideZ, axialTravel, guideAngle } = window.castInspection;
-    const manual = !linked;
+    const manual = !coupled;
     if (manual) {
       winding.handle = handleForStation(guideZ) - guideAngle / 720;
       winding.holdingZ = axialTravel - setup.spoolCenterZ;
       winding.layers = [{ turns: winding.spool, z: winding.holdingZ }];
-      linked = true;
-      updateWorkflow();
+      coupled = true;
     }
     if (phase > 0) {
       commitCast(window.castInspection, manual);
@@ -39086,7 +39145,8 @@ async function init(assets) {
     castRun = null;
     windPaused = false;
     winding.returnPaid = 0;
-    if (!linked) manualTake();
+    coupled = linked;
+    if (!coupled) manualTake();
     play = { kind: "press", time: performance.now(), from: phase };
     dirty = true;
   };
@@ -39114,20 +39174,31 @@ async function init(assets) {
   };
   $("raise-plate").onclick = () => {
     solve();
-    commitCast(window.castInspection, !linked);
+    const manual = !coupled;
+    commitCast(window.castInspection, manual);
     castRun = null;
     windPaused = false;
     if (linked) {
-      phase = pressureEnd;
+      if (manual) {
+        const { guideZ, guideAngle } = window.castInspection;
+        winding.handle = handleForStation(guideZ) - guideAngle / 720;
+      }
+      coupled = true;
+      phase = Math.min(phase, pressureEnd);
       startReturn(false);
     } else {
+      const { axialTravel, maxTake } = window.castInspection;
+      const take = axialTravel - setup.spoolCenterZ;
+      $("take").value = take / maxTake;
+      manualLay = { handle: handleForStation(take), turns: 0 };
+      coupled = false;
       phase = 0;
       play = null;
-      manualTake();
     }
     dirty = true;
   };
   function resetLineCycle() {
+    coupled = linked;
     phase = 0;
     play = null;
     castRun = null;
@@ -39144,8 +39215,21 @@ async function init(assets) {
     if (play?.kind !== "cast") castRun = null;
     dirty = true;
   };
+  function adoptManualPose() {
+    if (linked || !coupled) return;
+    const current = window.castInspection;
+    const press = MathUtils.clamp(phase / pressureEnd, 0, 1);
+    const offset = current.guideZ - press * 0.574747;
+    $("guide").value = offset / (9.45 + press * (offset < 0 ? 0.327780 : -0.821714));
+    $("take").value = (current.axialTravel - setup.spoolCenterZ) / current.maxTake;
+    manualTake(current.turns);
+    coupled = false;
+  }
   $("phase").oninput = () => {
-    phase = Number($("phase").value);
+    const nextPhase = Number($("phase").value);
+    adoptManualPose();
+    windPaused = false;
+    phase = nextPhase;
     if (play?.kind === "cast") {
       phase = Math.max(pressureEnd, phase);
       const { outer, minimum, lineRadius, squarePerMm } = castRun;
@@ -39169,9 +39253,13 @@ async function init(assets) {
     }
     dirty = true;
   };
-  for (const id of ["guide", "elevation"]) $(id).oninput = () => {
+  $("guide").oninput = () => {
+    const value = $("guide").value;
+    adoptManualPose();
+    $("guide").value = value;
     dirty = true;
   };
+  $("elevation").oninput = () => { dirty = true; };
   function updateLineCapacity() {
     const { fullMm, initialMm } = lineCapacity(Number($("diam").value), Number($("fill").value));
     winding.stored = MathUtils.clamp(winding.stored, -initialMm, fullMm - initialMm);
@@ -39179,37 +39267,28 @@ async function init(assets) {
     dirty = true;
   }
   $("diam").oninput = () => {
-    if (!linked) manualTake(window.castInspection?.turns ?? 0);
+    if (!coupled) manualTake(window.castInspection?.turns ?? 0);
     updateLineCapacity();
   };
   $("take").oninput = () => {
-    manualTake(window.castInspection?.turns ?? 0);
+    const value = $("take").value;
+    adoptManualPose();
+    $("take").value = value;
+    manualTake(window.castInspection.turns);
     dirty = true;
   };
   $("fill").onchange = updateLineCapacity;
-  const exitSolo = () => {
-    if (soloPart !== null) {
-      $("solo-part").value = "";
-      $("solo-part").onchange();
-    }
-  };
   const chooseView = (name) => {
-    exitSolo();
+    resetPartsView();
     setView(name);
   };
   for (const button of document.querySelectorAll("[data-view]")) button.onclick = () => chooseView(button.dataset.view);
-  document.addEventListener("preview-assembly", () => chooseView("assembly"));
-  document.addEventListener("preview-line", (event) => {
-    if (!event.detail) exitSolo();
-  });
   for (const button of document.querySelectorAll("[data-workflow]")) button.onclick = () => {
     const next = button.dataset.workflow === "cycle";
     if (next === linked) return;
     linked = next;
-    $("guide").value = 0;
-    $("take").value = 0;
-    resetLineCycle();
     updateWorkflow();
+    dirty = true;
   };
   $("ghost").checked = true;
   $("ghost").dispatchEvent(new Event("change"));
@@ -39276,21 +39355,20 @@ async function init(assets) {
     controls.update();
     if (renderDirty) {
       drawFlow(now);
-      if (soloPart === null) renderer.render(scene, camera);
+      if (previewSlots === null) renderer.render(scene, camera);
       else {
         const overlays = scene.children.filter((node) => !node.isLight && node !== reel);
         const nodes = [...overlays, ...model.children];
         const visible = nodes.map((node) => node.visible);
         const selected = [];
-        model.children[soloPart].traverse((node) => {
+        if (soloPart !== null) model.children[soloPart].traverse((node) => {
           if (node.isMesh) {
             selected.push([node, node.visible]);
             node.visible = true;
           }
         });
-        nodes.forEach((node) => {
-          node.visible = node === model.children[soloPart];
-        });
+        const included = new Set(previewSlots.map(slot => model.children[slot]));
+        nodes.forEach((node) => { node.visible = included.has(node); });
         renderer.render(scene, camera);
         nodes.forEach((node, index) => {
           node.visible = visible[index];
@@ -39399,9 +39477,8 @@ async function open(key, pkg, remember) {
   $2("preview").hidden = false;
   $2("lock-preview").hidden = false;
   if (!historyMode) await loadLine();
-  document.addEventListener("preview-line", (event) => {
+  document.addEventListener("preview-line", () => {
     loadLine().then(() => {
-      if (event.detail === "assembly") document.dispatchEvent(new Event("preview-assembly"));
     }).catch((error2) => {
       $2("state").textContent = error2.message;
     });

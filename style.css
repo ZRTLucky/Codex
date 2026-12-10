@@ -16,11 +16,12 @@ button[aria-pressed=true]:not(.primary),.stage-tools [aria-expanded=true]{
 .operation-bar button,.line-choices label,.stage-tools button{white-space:nowrap}
 .line-choices{gap:6px 10px}
 .line-choices label{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:13px}
-.line-choices select,#assembly-tools select{
+.line-choices select,#part-category{
   min-height:36px;padding:2px 5px;background:var(--paper);border:1px solid var(--line);border-radius:8px;color:var(--ink);
 }
 .stage-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
 .stage-tools{flex:none}
+.part-group{animation:ui-enter var(--enter) var(--ease) both}
 .part-group + .part-group{margin-top:12px}
 .part-group h3{margin:0 0 4px;color:var(--muted);font-size:12px;font-weight:650;line-height:1.5}
 .stage-layout{position:relative;min-width:0}
@@ -58,6 +59,8 @@ input[type=checkbox]{width:17px;height:17px;margin:0}
 #history-entry{display:flex;align-items:center;min-height:44px;color:var(--blue);font-size:14px}
 #archive-frame{width:100%;height:calc(100dvh - 68px);border:0;display:block}
 .error{color:var(--danger)!important}
+#return-preview{display:flex;align-items:center;min-height:36px;padding:3px 8px;color:var(--blue);font-size:14px;white-space:nowrap;text-decoration:none}
+#return-preview:not([hidden]){animation:ui-enter var(--enter) var(--ease)}
 #lock-preview{display:flex;flex:none;align-items:center;gap:7px;white-space:nowrap;padding:3px 8px}
 #gate{margin:clamp(36px,10vh,96px) auto;padding:26px;width:min(490px,calc(100% - 32px));background:var(--paper);border:1px solid var(--line);border-radius:var(--panel-radius)}
 #gate p{color:var(--muted);font-size:14px;line-height:1.6}
@@ -78,13 +81,13 @@ input[type=checkbox]{width:17px;height:17px;margin:0}
   .line-choices label{display:grid;gap:2px;min-width:0}
   .line-choices select{width:100%;min-width:0}
   .operation-bar button,.line-choices select,.view-list button,.remember-choice,.check,.line-settings summary,input[type=range]{min-height:44px}
-  .line-choices select,#assembly-tools select{font-size:16px}
+  .line-choices select,#part-category{font-size:16px}
 
   .stage-panel{inline-size:50%}
   .manual-settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
   .manual-settings label:last-child{grid-column:1/-1}
   #archive-frame{height:calc(100dvh - 59px)}
-  .line-page #lock-preview{font-size:12px;min-height:44px;min-width:44px;gap:3px}
+  .line-page :is(#lock-preview,#return-preview){font-size:12px;min-height:44px;min-width:44px;gap:3px}
   .line-page #lock-preview .icon{display:none}
 }
 @media(max-width:599px){

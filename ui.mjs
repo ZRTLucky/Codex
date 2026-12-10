@@ -69,24 +69,20 @@ document.addEventListener('keydown',event => {
 const archive = document.querySelector('#archive-frame');
 if (archive) {
   const line = document.querySelector('.workbench');
-  const links = Array.from(document.querySelectorAll('.workspaces a'));
+  const wordmark = document.querySelector('.site-nav .wordmark');
+  const returnPreview = document.querySelector('#return-preview');
   const archiveURL = new URL('./assembly/?embed=1',location.href);
   let key, frameReady = false;
-  const readWorkspace = () => new URLSearchParams(location.search).get('workspace');
-  let workspace = readWorkspace();
+  const readHistory = () => new URLSearchParams(location.search).get('workspace') === 'history';
+  let historyMode = readHistory();
   function renderWorkspace() {
-    links.forEach((link,index) => {
-      if (Boolean(index) === Boolean(workspace)) link.setAttribute('aria-current','page');
-      else link.removeAttribute('aria-current');
-    });
     if (!key) return;
     closeDisclosure({animate:false});
-    const historyMode=workspace==='history';
     line.hidden=historyMode;
     archive.hidden=!historyMode;
-    document.querySelector('#assembly-tools').hidden=workspace!=='assembly';
+    returnPreview.hidden=!historyMode;
     if(historyMode&&!archive.hasAttribute('src')) archive.src=archiveURL.href;
-    if(!historyMode) document.dispatchEvent(new CustomEvent('preview-line',{detail:workspace}));
+    if(!historyMode) document.dispatchEvent(new CustomEvent('preview-line',{detail:'current'}));
   }
   function share() {
     if (key && frameReady) archive.contentWindow.postMessage({type:'preview-session',key},archiveURL.origin);
@@ -101,19 +97,23 @@ if (archive) {
     frameReady=true;
     share();
   });
-  function navigate(event,destination) {
+  function navigate(event,showHistory) {
     if(event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
     event.preventDefault();
-    workspace=destination;
+    historyMode=showHistory;
     const url=new URL(location.href);
-    if(workspace) url.searchParams.set('workspace',workspace);
+    if(historyMode) url.searchParams.set('workspace','history');
     else url.searchParams.delete('workspace');
     if(url.href!==location.href) history.pushState(null,'',url);
     renderWorkspace();
   }
-  links.forEach((link,index)=>link.addEventListener('click',event=>navigate(event,index===1?'assembly':null)));
-  document.querySelector('#history-entry').addEventListener('click',event=>navigate(event,'history'));
-  window.addEventListener('popstate',()=>{workspace=readWorkspace();renderWorkspace();});
+  wordmark.addEventListener('click',event=>{if(key) navigate(event,false);});
+  returnPreview.addEventListener('click',event=>{
+    navigate(event,false);
+    if(event.defaultPrevented) wordmark.focus();
+  });
+  document.querySelector('#history-entry').addEventListener('click',event=>navigate(event,true));
+  window.addEventListener('popstate',()=>{historyMode=readHistory();renderWorkspace();});
   renderWorkspace();
 }
 
