@@ -38412,9 +38412,12 @@ const partDisplayGroups = [
       [35,"排线主动齿轮"],
       [43,"麻花棒从动齿轮"],
       [66,"麻花棒轴承·非齿仓侧"],
+      [69,"麻花棒首片垫片·非齿仓侧 0.10"],
+      [70,"麻花棒外垫片·非齿仓侧 0.20"],
+      [71,"麻花棒 E3 卡簧·非齿仓侧"],
       [67,"麻花棒轴承·齿仓侧"],
-      [53,"麻花棒端垫片"],
-      [61,"麻花棒卡簧"],
+      [53,"麻花棒端垫片·齿仓侧"],
+      [61,"麻花棒卡簧·齿仓侧"],
     ]
   },
   {
@@ -38501,7 +38504,7 @@ function mapMotion() {
     drive: [8, 16, 17, ...groupSlots[2], ...groupSlots[3], ...groupSlots[4], 30],
     main: groupSlots[2],
     pinion: [9, 2, 18, 68, 12, 10, 11, 54, 55],
-    worm: [40, 39, 35, 43, 66, 67, 53, 61, 41, 42, 49, 50, 51, 52, 65],
+    worm: [40, 39, 35, 43, 66, 69, 70, 71, 67, 53, 61, 41, 42, 49, 50, 51, 52, 65],
     shell: [...groupSlots[0], 63, 64],
     part: allSlots
   };
@@ -39016,7 +39019,7 @@ function applyStudioRenderA() {
   scene.add(floor);
 
   // These roles were verified against 388A. Its slot 68 is a pinion shim, not a worm-stack washer.
-  const colors388A = new Map([[0, 0x88929e], [1, 0x88929e], [8, 0x284a71], [39, 0xa2a9ad], [61, 0x313b49], [66, 0x516c8d], [67, 0x516c8d]]);
+  const colors388A = new Map([[0, 0x88929e], [1, 0x88929e], [8, 0x284a71], [39, 0xa2a9ad], [61, 0x313b49], [66, 0x516c8d], [67, 0x516c8d], [71, 0x313b49]]);
   model.children.forEach((part, slot) => {
     part.traverse(mesh => {
       if (!mesh.isMesh) return;
@@ -39467,7 +39470,7 @@ async function open(key, pkg, remember) {
     requireValue(view.getUint32(0, true) === 1179937895 && view.getUint32(16, true) === 1313821514 && size > 0);
     const gltf = JSON.parse(decoder.decode(new Uint8Array(model2, 20, size)));
     const assets = gltf.extras?.cad387;
-    requireValue(assets?.motion?.slotLabels?.length === 69 && Array.isArray(assets.apertures));
+    requireValue(assets?.motion?.slotLabels?.length === 72 && Array.isArray(assets.apertures));
     await init({ model: model2, motion: assets.motion, apertures: assets.apertures });
   }
   const historyMode = new URL(location.href).searchParams.get("workspace") === "history";
