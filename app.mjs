@@ -38312,7 +38312,7 @@ function makeRod() {
 function setView(name) {
   mode = name;
   const presets = {
-    assembly: [[-115, 56, -128], [-6, 0, 2]],
+    assembly: [[-115, 93, -121], [-7, 1, 2]],
     mount: [[-96, 36, 62], [-32, 6, 0]],
     negative: [[-84, 33, -64], [-32, 8, -8]],
     detail: [[-142, 92, 146], [-34, 1, 0]],
@@ -38320,7 +38320,7 @@ function setView(name) {
     first: [[-485, -3, 6], [-457, -7, 0]],
     tip: [[tip + 27, rings.at(-1).group.position.y + 9, 9], [tip, rings.at(-1).group.position.y, 0]],
     whole: [[-640, 1470, 2120], [-654, -14, 0]],
-    top: [[-37, 201, 0], [-37, 0, 0]]
+    top: [[-9, 211, 0], [-9, 0, 0]]
   };
   const [eye, look] = presets[name];
   camera.position.set(...eye);
@@ -38334,8 +38334,10 @@ const partDisplayGroups = [
     label: "机架与侧盖",
     parts: [
       [0,"中框"],
-      [1,"U 形面板"],
-      [62,"齿仓盖"],
+      [1,"U 形面板 · W15B6"],
+      [72,"前梁 · W30B"],
+      [73,"掌盖 · W30B"],
+      [62,"齿仓盖 · W30B"],
       [57,"齿仓盖饰圈"],
       [48,"轮脚"],
       [58,"挡线杆"],
@@ -38388,6 +38390,11 @@ const partDisplayGroups = [
       [18,"小齿小头轴承"],
       [2,"小齿大头轴承"],
       [68,"小齿大头限位垫片"],
+      [74,"小齿外垫片 · 0.10"],
+      [75,"挡水 POM 垫 · 0.60"],
+      [76,"微调旋钮"],
+      [77,"线杯限位钢杆"],
+      [78,"微调中心垫片 · 0.20"],
       [12,"小齿卡簧"],
       [5,"复位齿盘"],
       [45,"复位拨杆"],
@@ -38481,7 +38488,7 @@ function mapMotion() {
       row.append(label, select, fadeLabel);
       section.append(row);
       function refresh() {
-        const translucent = fade.checked || [0, 1, 62].includes(index) && $("ghost").checked;
+        const translucent = fade.checked || [0, 1, 62, 72, 73].includes(index) && $("ghost").checked;
         for (const { mesh, opacity, transparent, depthWrite } of meshes) {
           mesh.visible = show.checked;
           const material = mesh.material;
@@ -38503,7 +38510,7 @@ function mapMotion() {
     assembly: null,
     drive: [8, 16, 17, ...groupSlots[2], ...groupSlots[3], ...groupSlots[4], 30],
     main: groupSlots[2],
-    pinion: [9, 2, 18, 68, 12, 10, 11, 54, 55],
+    pinion: [9, 2, 18, 68, 12, 10, 11, 54, 55, 74, 75, 76, 77, 78],
     worm: [40, 39, 35, 43, 66, 69, 70, 71, 67, 53, 61, 41, 42, 49, 50, 51, 52, 65],
     shell: [...groupSlots[0], 63, 64],
     part: allSlots
@@ -38566,7 +38573,7 @@ function mapMotion() {
     updateCategory();
   };
   updateCategory();
-  $("ghost").onchange = () => [0, 1, 62].forEach((i) => partControls[i]());
+  $("ghost").onchange = () => [0, 1, 62, 72, 73].forEach((i) => partControls[i]());
   for (const node of shellMeshes) node.traverse((n) => {
     if (n.isMesh) n.material.side = DoubleSide;
   });
@@ -39019,7 +39026,7 @@ function applyStudioRenderA() {
   scene.add(floor);
 
   // These roles were verified against 388A. Its slot 68 is a pinion shim, not a worm-stack washer.
-  const colors388A = new Map([[0, 0x88929e], [1, 0x88929e], [8, 0x284a71], [39, 0xa2a9ad], [61, 0x313b49], [66, 0x516c8d], [67, 0x516c8d], [71, 0x313b49]]);
+  const colors388A = new Map([[0, 0x88929e], [1, 0x88929e], [72, 0x88929e], [73, 0x88929e], [62, 0x88929e], [8, 0x284a71], [39, 0xa2a9ad], [61, 0x313b49], [66, 0x516c8d], [67, 0x516c8d], [71, 0x313b49]]);
   model.children.forEach((part, slot) => {
     part.traverse(mesh => {
       if (!mesh.isMesh) return;
@@ -39293,7 +39300,7 @@ async function init(assets) {
     updateWorkflow();
     dirty = true;
   };
-  $("ghost").checked = true;
+  $("ghost").checked = false;
   $("ghost").dispatchEvent(new Event("change"));
   function receiveGeometry() {
     const diameter = Number($("diam").value);
@@ -39458,7 +39465,7 @@ async function modelBytes(entry, key, manifestUrl) {
 async function open(key, pkg, remember) {
   const { manifest, manifestUrl } = pkg;
   const catalog = JSON.parse(decoder.decode(await decrypt(manifest.catalog, "rp1:" + manifest.packageId + ":catalog", key, manifestUrl)));
-  requireValue(catalog.packageId === manifest.packageId && catalog.models?.length === 1 && catalog.models[0].label.includes("388A"));
+  requireValue(catalog.packageId === manifest.packageId && catalog.models?.length === 1 && catalog.models[0].label.includes("W15B6"));
   $2("title").textContent = catalog.title;
   $2("note").textContent = catalog.note;
   let linePromise;
@@ -39470,7 +39477,7 @@ async function open(key, pkg, remember) {
     requireValue(view.getUint32(0, true) === 1179937895 && view.getUint32(16, true) === 1313821514 && size > 0);
     const gltf = JSON.parse(decoder.decode(new Uint8Array(model2, 20, size)));
     const assets = gltf.extras?.cad387;
-    requireValue(assets?.motion?.slotLabels?.length === 72 && Array.isArray(assets.apertures));
+    requireValue(assets?.motion?.slotLabels?.length === 79 && Array.isArray(assets.apertures));
     await init({ model: model2, motion: assets.motion, apertures: assets.apertures });
   }
   const historyMode = new URL(location.href).searchParams.get("workspace") === "history";
