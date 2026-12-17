@@ -39496,7 +39496,7 @@ async function startShowroom(key,pkg,remember,catalog){
    lock.querySelector('svg').style.cssText="width:18px;height:18px;display:block";
  },{once:true});
  const q=new URLSearchParams(location.search).get("quality");
- if(q==="legacy"||q==="1")pageHtml=pageHtml.replace('<html lang="zh-CN">','<html lang="zh-CN" data-quality="'+q+'">');
+ if(q==="legacy"||q==="1"||q==="native")pageHtml=pageHtml.replace('<html lang="zh-CN">','<html lang="zh-CN" data-quality="'+q+'">');
  frame.srcdoc=pageHtml;
  const lock=$2("lock-preview");lock.hidden=false;
  lock.style.display="none";
