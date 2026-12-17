@@ -39412,8 +39412,8 @@ function safeUrl(value, parent) {
   requireValue(url.origin === location.origin || url.protocol === "https:" && (url.hostname === "raw.githubusercontent.com" || url.hostname.endsWith(".github.io")));
   return url;
 }
-async function read(url, limit) {
-  const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+async function read(url, limit, cache="no-store") {
+  const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache });
   if (!response.ok) throw Error("\u4E0B\u8F7D\u5931\u8D25\uFF08HTTP " + response.status + "\uFF09");
   const buffer = await response.arrayBuffer();
   requireValue(buffer.byteLength <= limit);
@@ -39427,8 +39427,10 @@ async function digest(buffer) {
 }
 async function decrypt(descriptor, aad, key, parent) {
   requireValue(/^data\/[a-f0-9]{64}\.enc$/.test(descriptor.path) && descriptor.path === "data/" + descriptor.sha256 + ".enc");
-  const bytes = await read(safeUrl(descriptor.path, parent), descriptor.bytes);
-  requireValue(bytes.byteLength === descriptor.bytes && await digest(bytes) === descriptor.sha256);
+  const assetUrl=safeUrl(descriptor.path,parent);
+  let bytes=await read(assetUrl,descriptor.bytes,"force-cache");
+  if(bytes.byteLength!==descriptor.bytes || await digest(bytes)!==descriptor.sha256){bytes=await read(assetUrl,descriptor.bytes,"reload");requireValue(bytes.byteLength===descriptor.bytes && await digest(bytes)===descriptor.sha256);}
+  
   const blob = new Uint8Array(bytes);
   requireValue(decoder.decode(blob.subarray(0, 4)) === "RPV1");
   return crypto.subtle.decrypt({ name: "AES-GCM", iv: blob.subarray(4, 16), additionalData: encoder.encode(aad), tagLength: 128 }, key, blob.subarray(16));
@@ -39473,16 +39475,47 @@ if(isShowroom){
 async function startShowroom(key,pkg,remember,catalog){
  requireValue(catalog.models.length===2,"页面正在更新，请稍后刷新");
  status("正在载入产品展示…");
- const src=await modelBytes(catalog.models[1],key,pkg.manifestUrl);
- const len=new DataView(src).getUint32(12,true),obj=JSON.parse(decoder.decode(new Uint8Array(src,20,len)));
- const w=obj.extras.waveShowroom;requireValue(w.version==="V19");
- const get=i=>{const v=obj.bufferViews[i];return new Uint8Array(src,28+len+v.byteOffset,v.byteLength)};
- const head=Uint8Array.from(atob(w.header),v=>v.charCodeAt(0));
- let geometry=new Uint8Array(head.length+w.geometryBytes);
- geometry.set(head);geometry.set(new Uint8Array(src,28+len,w.geometryBytes),head.length);
- const as64=b=>{if(b.toBase64)return b.toBase64();let out="";for(let i=0;i<b.length;i+=24576)out+=btoa(String.fromCharCode(...b.subarray(i,i+24576)));return out};
- let pageHtml=decoder.decode(get(w.html)).replace("__WAVE_GLB__",()=>as64(geometry));
- for(const [path,i] of Object.entries(w.videos))pageHtml=pageHtml.replaceAll(path,URL.createObjectURL(new Blob([get(i)],{type:"video/mp4"})));
+ const entry=catalog.models[1];
+ requireValue(entry.transport==="segmented-glb-v2");
+ async function readAsset(d) {
+   const bytes=await decrypt(d,d.aad,key,pkg.manifestUrl);
+   requireValue(bytes.byteLength===d.plainBytes && await digest(bytes)===d.plainSha256);
+   return new Uint8Array(bytes);
+ }
+ const [layout,first]=await Promise.all([readAsset(entry.layout),readAsset(entry.segments[0])]);
+ const obj=JSON.parse(decoder.decode(layout)), w=obj.extras?.waveShowroom;
+ requireValue(w?.version==="V19.3","展示版本已更新，请刷新重试");
+ requireValue(typeof DecompressionStream==="function","请使用支持 gzip 解压的新版浏览器");
+ function view(bytes,i,offset=0){
+   const v=obj.bufferViews[i],start=v.byteOffset-offset;
+   requireValue(start>=0 && start+v.byteLength<=bytes.byteLength);
+   return bytes.subarray(start,start+v.byteLength);
+ }
+ const unzip=bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ status("正在准备三维模型…");
+ const model=readAsset(entry.segments[2]).then(bytes=>unzip(view(bytes,w.model,w.sections.model)));
+ const template=await unzip(view(first,w.html));
+ let pageHtml=decoder.decode(template);
+ async function fetchGroup(group) {
+   requireValue(group==="images"||group==="videos");
+   const offset=w.sections[group];
+   let pos=0;
+   const section=entry.segments.find(d=>{const start=pos;pos+=d.plainBytes;return offset===start});
+   requireValue(!!section);
+   const bytes=await readAsset(section);
+   const result=Object.create(null);
+   for(const [path,i] of Object.entries(w.media)){
+     if(path.endsWith('.mp4')!==(group==="videos"))continue;
+     result[path]=URL.createObjectURL(new Blob([view(bytes,i,offset)],{type:group==="videos"?"video/mp4":"image/webp"}));
+   }
+   return result;
+ }
+ window.takeWaveAssets=child=>{
+   requireValue(child===frame.contentWindow);
+   delete window.takeWaveAssets;
+   return {model,fetchGroup};
+ };
+
  if(remember)await rememberKey(pkg.scope,page,key);
  sessionStorage.removeItem(lockFlag);
  const frame=document.createElement("iframe");frame.id="wave-showroom";frame.title="WAVE 御 · 产品展示";
@@ -39546,7 +39579,9 @@ async function open(key, pkg, remember) {
   status("\u5DE5\u4F5C\u53F0\u5DF2\u89E3\u9501");
   sessionStorage.removeItem(lockFlag);
 }
-async function packageInfo() {
+let pendingPackage;
+function packageInfo(){return pendingPackage ??= readPackage().catch(e=>{pendingPackage=undefined;throw e})}
+async function readPackage() {
   const source = await readJson(new URL("./source.json", location.href), 4096);
   const manifestUrl = safeUrl(source.manifest, location.href);
   const manifest = await readJson(manifestUrl, 16384);
@@ -39563,6 +39598,7 @@ async function unlock(value, remember, saved = false) {
     const key = saved ? value : await importAccessKey(value, pkg.manifest);
     await open(key, pkg, remember);
   } catch (error2) {
+    pendingPackage=undefined;
     status(error2.name === "OperationError" ? "\u8BBF\u95EE\u5BC6\u7801\u4E0D\u6B63\u786E\u6216\u6A21\u578B\u5BC6\u6587\u635F\u574F" : error2.message, true);
     $2("gate").hidden = false;
     $2("preview").hidden = true;
