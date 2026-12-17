@@ -2,9 +2,9 @@
   "version": 1,
   "packageId": "1b6e3b00d647e090664af236ac21f48c",
   "catalog": {
-    "path": "data/ec1eaf27748fdfb66752e14e63372100c9ad1a060595b1c6f41b91968414bb24.enc",
-    "bytes": 81684,
-    "sha256": "ec1eaf27748fdfb66752e14e63372100c9ad1a060595b1c6f41b91968414bb24"
+    "path": "data/a7b6d9cc1f18aa6b2f1899500131bf76ee1c174a065e7fccd50833f6943d65df.enc",
+    "bytes": 82743,
+    "sha256": "a7b6d9cc1f18aa6b2f1899500131bf76ee1c174a065e7fccd50833f6943d65df"
   },
   "passwordUnlock": {
     "version": 1,

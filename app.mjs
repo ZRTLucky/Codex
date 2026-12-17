@@ -39462,12 +39462,55 @@ async function modelBytes(entry, key, manifestUrl) {
   requireValue(data.byteLength === entry.plainBytes && await digest(data) === entry.plainSha256);
   return data;
 }
+const isShowroom=new URLSearchParams(location.search).get("workspace")==="wave";
+if(isShowroom){
+ document.title="WAVE 御 · 设计预览";
+ document.querySelector("#gate .eyebrow").textContent="WAVE 御";
+ document.querySelector(".wordmark strong").textContent="WAVE 御";
+ $2("title").textContent="产品展示预览";
+ $2("note").textContent="输入原访问密码，查看转台与材质。";
+}
+async function startShowroom(key,pkg,remember,catalog){
+ requireValue(catalog.models.length===2,"页面正在更新，请稍后刷新");
+ status("正在载入产品展示…");
+ const src=await modelBytes(catalog.models[1],key,pkg.manifestUrl);
+ const len=new DataView(src).getUint32(12,true),obj=JSON.parse(decoder.decode(new Uint8Array(src,20,len)));
+ const w=obj.extras.waveShowroom;requireValue(w.version==="V19");
+ const get=i=>{const v=obj.bufferViews[i];return new Uint8Array(src,28+len+v.byteOffset,v.byteLength)};
+ const head=Uint8Array.from(atob(w.header),v=>v.charCodeAt(0));
+ let geometry=new Uint8Array(head.length+w.geometryBytes);
+ geometry.set(head);geometry.set(new Uint8Array(src,28+len,w.geometryBytes),head.length);
+ const as64=b=>{if(b.toBase64)return b.toBase64();let out="";for(let i=0;i<b.length;i+=24576)out+=btoa(String.fromCharCode(...b.subarray(i,i+24576)));return out};
+ let pageHtml=decoder.decode(get(w.html)).replace("__WAVE_GLB__",()=>as64(geometry));
+ for(const [path,i] of Object.entries(w.videos))pageHtml=pageHtml.replaceAll(path,URL.createObjectURL(new Blob([get(i)],{type:"video/mp4"})));
+ if(remember)await rememberKey(pkg.scope,page,key);
+ sessionStorage.removeItem(lockFlag);
+ const frame=document.createElement("iframe");frame.id="wave-showroom";frame.title="WAVE 御 · 产品展示";
+ frame.style.cssText="display:block;border:0;width:100%;height:100%;position:fixed;inset:0;background:#0c1015;z-index:90";
+ frame.addEventListener("load",()=>{
+   const d=frame.contentDocument,logo=d.querySelector("header .wordmark");
+   if(!logo)return;
+   const group=d.createElement("div");group.style.cssText="display:flex;align-items:center;gap:16px";
+   logo.replaceWith(group);group.append(logo,lock);
+   lock.style.cssText="height:44px;width:44px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:#435267;font-size:0;grid-template-rows:44px 0;cursor:pointer";
+   lock.querySelector('svg').style.cssText="width:18px;height:18px;display:block";
+ },{once:true});
+ frame.srcdoc=pageHtml;
+ const lock=$2("lock-preview");lock.hidden=false;
+ lock.style.display="none";
+ lock.title="锁定预览";lock.setAttribute("aria-label","锁定预览");
+ document.body.style.overflow="hidden";
+ $2("gate").hidden=true;document.querySelector("header.site-nav").hidden=true;document.body.append(frame,lock);
+}
+
+
 async function open(key, pkg, remember) {
   const { manifest, manifestUrl } = pkg;
   const catalog = JSON.parse(decoder.decode(await decrypt(manifest.catalog, "rp1:" + manifest.packageId + ":catalog", key, manifestUrl)));
-  requireValue(catalog.packageId === manifest.packageId && catalog.models?.length === 1 && catalog.models[0].label.includes("W15B6"));
+  requireValue(catalog.packageId === manifest.packageId && (catalog.models?.length === 2 || catalog.models?.length === 1) && catalog.models[0].label.includes("W15B6"));
   $2("title").textContent = catalog.title;
   $2("note").textContent = catalog.note;
+  if (isShowroom) {await startShowroom(key,pkg,remember,catalog);return;}
   let linePromise;
   const loadLine = () => linePromise ??= loadModel();
   async function loadModel() {
