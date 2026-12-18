@@ -39484,7 +39484,7 @@ async function startShowroom(key,pkg,remember,catalog){
  }
  const [layout,first]=await Promise.all([readAsset(entry.layout),readAsset(entry.segments[0])]);
  const obj=JSON.parse(decoder.decode(layout)), w=obj.extras?.waveShowroom;
- requireValue(w?.version==="V19.3","展示版本已更新，请刷新重试");
+ requireValue(w?.version==="V19.11","展示版本已更新，请刷新重试");
  requireValue(typeof DecompressionStream==="function","请使用支持 gzip 解压的新版浏览器");
  function view(bytes,i,offset=0){
    const v=obj.bufferViews[i],start=v.byteOffset-offset;
@@ -39537,6 +39537,7 @@ async function startShowroom(key,pkg,remember,catalog){
  document.body.style.overflow="hidden";
  $2("gate").hidden=true;document.querySelector("header.site-nav").hidden=true;document.body.append(frame,lock);
 }
+
 
 
 async function open(key, pkg, remember) {
