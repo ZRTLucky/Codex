@@ -38333,11 +38333,11 @@ const partDisplayGroups = [
   {
     label: "机架与侧盖",
     parts: [
-      [0,"中框"],
-      [1,"U 形面板 · W15B6"],
-      [72,"前梁 · W30B"],
-      [73,"掌盖 · W30B"],
-      [62,"齿仓盖 · W30B"],
+      [0,"中框 · B50"],
+      [1,"U 形面板 · B49"],
+      [72,"前脸 · W43R4"],
+      [73,"掌盖 · B47"],
+      [62,"齿仓盖 · B50"],
       [57,"齿仓盖饰圈"],
       [48,"轮脚"],
       [58,"挡线杆"],
@@ -38380,6 +38380,8 @@ const partDisplayGroups = [
     label: "离合与复位",
     parts: [
       [14,"按板联动片"],
+      [79,"POM 支承 · LH03"],
+      [80,"按板 · LH05"],
       [15,"离合座"],
       [13,"离合固定垫片"],
       [11,"小齿托架"],
@@ -38416,14 +38418,14 @@ const partDisplayGroups = [
       [65,"半月销尾垫"],
       [39,"麻花棒套"],
       [40,"麻花棒"],
-      [35,"排线主动齿轮"],
+      [35,"排线主动齿轮 · 待配作"],
       [43,"麻花棒从动齿轮"],
       [66,"麻花棒轴承·非齿仓侧"],
       [69,"麻花棒首片垫片·非齿仓侧 0.10"],
       [70,"麻花棒外垫片·非齿仓侧 0.20"],
       [71,"麻花棒 E3 卡簧·非齿仓侧"],
       [67,"麻花棒轴承·齿仓侧"],
-      [53,"麻花棒端垫片·齿仓侧"],
+      [53,"短拨臂 · L01"],
       [61,"麻花棒卡簧·齿仓侧"],
     ]
   },
@@ -38742,7 +38744,7 @@ function solve() {
   const fraction = MathUtils.clamp((phase - pressureEnd) / (1 - pressureEnd), 0, 1);
   const passiveTurn = mechanics.setPlate(sampleMotion(press, "input_deg"));
   if (coupled) winding.handle += passiveTurn;
-  const flip = MathUtils.degToRad(sampleMotion(press, "guide_flip_deg"));
+  const flip = MathUtils.degToRad(sampleMotion(press, play?.kind === "return" ? "guide_back_deg" : "guide_flip_deg"));
   const full = MathUtils.degToRad(setup.samples.at(-1).guide_flip_deg);
   const worm = v(...setup.worm_axis_mm), center = v(0, 0, 0);
   const stop = Number($("guide").value);
@@ -38769,6 +38771,7 @@ function solve() {
   const spin = -2 * Math.PI * winding.spool + MathUtils.degToRad(spoolSeatDegrees) + unwind;
   move(moving.input, rotation(center, MathUtils.degToRad(sampleMotion(press, "input_deg"))));
   move(moving.sleeve, rotation(worm, flip));
+  move(moving.fork, rotation(worm, MathUtils.degToRad(sampleMotion(press, play?.kind === "return" ? "fork_back_deg" : "fork_deg"))));
   move(moving.worm, rotation(worm, coupled ? -4 * Math.PI * winding.handle : 0));
   move(moving.crank, rotation(mainShaft, MathUtils.degToRad(mechanics.pose.gamma)));
   const pawl = mechanics.pawl(), pivot = setup.reengagement.pawlPivotLowXY;
@@ -39026,7 +39029,7 @@ function applyStudioRenderA() {
   scene.add(floor);
 
   // These roles were verified against 388A. Its slot 68 is a pinion shim, not a worm-stack washer.
-  const colors388A = new Map([[0, 0x88929e], [1, 0x88929e], [72, 0x88929e], [73, 0x88929e], [62, 0x88929e], [8, 0x284a71], [39, 0xa2a9ad], [61, 0x313b49], [66, 0x516c8d], [67, 0x516c8d], [71, 0x313b49]]);
+  const colors388A = new Map([[0, 0x88929e], [1, 0x88929e], [72, 0x88929e], [73, 0x88929e], [62, 0x88929e], [35, 0xc74232], [8, 0x284a71], [39, 0xa2a9ad], [61, 0x313b49], [66, 0x516c8d], [67, 0x516c8d], [71, 0x313b49]]);
   model.children.forEach((part, slot) => {
     part.traverse(mesh => {
       if (!mesh.isMesh) return;
@@ -39466,9 +39469,9 @@ async function modelBytes(entry, key, manifestUrl) {
 }
 const isShowroom=new URLSearchParams(location.search).get("workspace")==="wave";
 if(isShowroom){
- document.title="WAVE 御 · 设计预览";
- document.querySelector("#gate .eyebrow").textContent="WAVE 御";
- document.querySelector(".wordmark strong").textContent="WAVE 御";
+ document.title="LOYO 乐游 · 御 · 设计预览";
+ document.querySelector("#gate .eyebrow").textContent="LOYO 乐游 · 御";
+ document.querySelector(".wordmark strong").textContent="LOYO 乐游 · 御";
  $2("title").textContent="产品展示预览";
  $2("note").textContent="输入原访问密码，查看转台与材质。";
 }
@@ -39484,7 +39487,7 @@ async function startShowroom(key,pkg,remember,catalog){
  }
  const [layout,first]=await Promise.all([readAsset(entry.layout),readAsset(entry.segments[0])]);
  const obj=JSON.parse(decoder.decode(layout)), w=obj.extras?.waveShowroom;
- requireValue(w?.version==="V19.11","展示版本已更新，请刷新重试");
+ requireValue(w?.version==="LOYO15","展示版本已更新，请刷新重试");
  requireValue(typeof DecompressionStream==="function","请使用支持 gzip 解压的新版浏览器");
  function view(bytes,i,offset=0){
    const v=obj.bufferViews[i],start=v.byteOffset-offset;
@@ -39518,7 +39521,7 @@ async function startShowroom(key,pkg,remember,catalog){
 
  if(remember)await rememberKey(pkg.scope,page,key);
  sessionStorage.removeItem(lockFlag);
- const frame=document.createElement("iframe");frame.id="wave-showroom";frame.title="WAVE 御 · 产品展示";
+ const frame=document.createElement("iframe");frame.id="wave-showroom";frame.title="LOYO 乐游 · 御 · 产品展示";
  frame.style.cssText="display:block;border:0;width:100%;height:100%;position:fixed;inset:0;background:#0c1015;z-index:90";
  frame.addEventListener("load",()=>{
    const d=frame.contentDocument,logo=d.querySelector("header .wordmark");
@@ -39543,7 +39546,7 @@ async function startShowroom(key,pkg,remember,catalog){
 async function open(key, pkg, remember) {
   const { manifest, manifestUrl } = pkg;
   const catalog = JSON.parse(decoder.decode(await decrypt(manifest.catalog, "rp1:" + manifest.packageId + ":catalog", key, manifestUrl)));
-  requireValue(catalog.packageId === manifest.packageId && (catalog.models?.length === 2 || catalog.models?.length === 1) && catalog.models[0].label.includes("W15B6"));
+  requireValue(catalog.packageId === manifest.packageId && (catalog.models?.length === 2 || catalog.models?.length === 1) && catalog.models[0].label.includes("B50"));
   $2("title").textContent = catalog.title;
   $2("note").textContent = catalog.note;
   if (isShowroom) {await startShowroom(key,pkg,remember,catalog);return;}
@@ -39556,10 +39559,10 @@ async function open(key, pkg, remember) {
     requireValue(view.getUint32(0, true) === 1179937895 && view.getUint32(16, true) === 1313821514 && size > 0);
     const gltf = JSON.parse(decoder.decode(new Uint8Array(model2, 20, size)));
     const assets = gltf.extras?.cad387;
-    requireValue(assets?.motion?.slotLabels?.length === 79 && Array.isArray(assets.apertures));
+    requireValue(assets?.motion?.slotLabels?.length === 81 && Array.isArray(assets.apertures));
     await init({ model: model2, motion: assets.motion, apertures: assets.apertures });
   }
-  const historyMode = new URL(location.href).searchParams.get("workspace") === "history";
+  const historyMode = false;
   const line = $2("preview").querySelector(".workbench");
   line.hidden = historyMode;
   $2("gate").hidden = true;
@@ -39638,3 +39641,4 @@ else packageInfo().then(async (pkg) => {
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
  */
+

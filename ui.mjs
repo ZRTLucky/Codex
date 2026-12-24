@@ -66,57 +66,6 @@ document.addEventListener('keydown',event => {
 });
 
 
-const archive = document.querySelector('#archive-frame');
-if (archive) {
-  const line = document.querySelector('.workbench');
-  const wordmark = document.querySelector('.site-nav .wordmark');
-  const returnPreview = document.querySelector('#return-preview');
-  const archiveURL = new URL('./assembly/?embed=1',location.href);
-  let key, frameReady = false;
-  const readHistory = () => new URLSearchParams(location.search).get('workspace') === 'history';
-  let historyMode = readHistory();
-  function renderWorkspace() {
-    if (!key) return;
-    closeDisclosure({animate:false});
-    line.hidden=historyMode;
-    archive.hidden=!historyMode;
-    returnPreview.hidden=!historyMode;
-    if(historyMode&&!archive.hasAttribute('src')) archive.src=archiveURL.href;
-    if(!historyMode) document.dispatchEvent(new CustomEvent('preview-line',{detail:'current'}));
-  }
-  function share() {
-    if (key && frameReady) archive.contentWindow.postMessage({type:'preview-session',key},archiveURL.origin);
-  }
-  document.addEventListener('preview-unlocked',event => {
-    key=event.detail;
-    renderWorkspace();
-    share();
-  });
-  window.addEventListener('message',event => {
-    if(event.origin!==archiveURL.origin || event.source!==archive.contentWindow || event.data?.type!=='preview-ready') return;
-    frameReady=true;
-    share();
-  });
-  function navigate(event,showHistory) {
-    if(event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
-    event.preventDefault();
-    historyMode=showHistory;
-    const url=new URL(location.href);
-    if(historyMode) url.searchParams.set('workspace','history');
-    else url.searchParams.delete('workspace');
-    if(url.href!==location.href) history.pushState(null,'',url);
-    renderWorkspace();
-  }
-  wordmark.addEventListener('click',event=>{if(key) navigate(event,false);});
-  returnPreview.addEventListener('click',event=>{
-    navigate(event,false);
-    if(event.defaultPrevented) wordmark.focus();
-  });
-  document.querySelector('#history-entry').addEventListener('click',event=>navigate(event,true));
-  window.addEventListener('popstate',()=>{historyMode=readHistory();renderWorkspace();});
-  renderWorkspace();
-}
-
 const details = document.querySelector('.line-settings');
 if (details) {
   let closing;
@@ -131,4 +80,5 @@ if (details) {
     closing.onfinish = () => { details.open = false; closing = undefined; };
   });
 }
+
 

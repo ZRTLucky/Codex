@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>水滴轮 3D 预览</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=wave1911cap">
-  <link rel="stylesheet" href="./motion.css?v=wave1911cap">
+  <link rel="stylesheet" href="./style.css?v=loyo15b50">
+  <link rel="stylesheet" href="./motion.css?v=loyo15b50">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ORT8hjX33H3IVh65KTqvED2VgegQAn7HabmGI+x1I+o=' 'sha256-l8TwrnBNXIu3v7nB4fEmXqpoJdwsys+8mpsxZWdgEZc=' 'sha256-UJG15jCghwXH+gCgVFhP8bbAkOvp+RuoqeRCYlLuJhM=' 'sha256-TRzTrJNoGZaPz53nulEpJ+h2nlnCTRwEimeihA+r6HU=' 'sha256-1c2kr9QtxmFyO6pgOHuU40C9LpsSMCuaKvJ2IvMei2c=' 'sha256-0XQiHs1IHn4LdCmZE5SbujKleeW870ql8Yn7BkNdgzM=' 'sha256-nDiHQYj8X1zySFll0bsVAaLpZhhGqMF/hO/B8UtcQv4='; frame-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: https://raw.githubusercontent.com https://*.github.io; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ORT8hjX33H3IVh65KTqvED2VgegQAn7HabmGI+x1I+o=' 'sha256-mGMGEWD6mXZEoW4sYhnXerYDKe/VAmtaEVHqwPYQuEM=' 'sha256-ui/8Z9lSTUzKAc0GD2zBoMKuxsVJdQ7OunvmQOKV7Ng=' 'sha256-R5udD807rziE/HZmh+65JgiikWS9bOJBQ+x+buYkdEc=' 'sha256-nDiHQYj8X1zySFll0bsVAaLpZhhGqMF/hO/B8UtcQv4='; frame-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: https://raw.githubusercontent.com https://*.github.io; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 </head>
 <body class="line-page">
-<header class="site-nav"><div class="site-nav-inner"><a class="wordmark" href="./"><span aria-hidden="true">W</span><strong>水滴轮 3D 预览</strong></a><div class="site-actions"><a id="return-preview" href="./" hidden>返回当前预览</a><button id="lock-preview" type="button" hidden><svg aria-hidden="true" focusable="false" class="icon"
+<header class="site-nav"><div class="site-nav-inner"><a class="wordmark" href="./"><span aria-hidden="true">W</span><strong>水滴轮 3D 预览</strong></a><div class="site-actions"><button id="lock-preview" type="button" hidden><svg aria-hidden="true" focusable="false" class="icon"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -26,7 +26,7 @@
   <rect x="3" y="10" width="18" height="12" rx="2" />
   <path d="M7 10V7a5 5 0 0 1 10 0v3" />
 </svg>锁定</button></div></div></header>
-<section id="gate" aria-label="解锁预览"><span class="eyebrow">御 · W15B6 审形</span><h1 id="title">水滴轮 3D 预览</h1><p id="note">输入访问密码后查看模型。</p><form id="unlock-form" autocomplete="off"><label for="access-key">访问密码或密钥</label><div class="unlock-row"><input id="access-key" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" required><button class="primary" id="unlock" type="submit">解锁预览</button></div><label class="remember-choice"><input id="remember-device" type="checkbox">记住此设备</label></form><p id="auth-status" role="status">等待解锁</p><button id="forget-device" type="button" hidden>忘记此设备</button></section>
+<section id="gate" aria-label="解锁预览"><span class="eyebrow">御 · B50 审形</span><h1 id="title">水滴轮 3D 预览</h1><p id="note">输入访问密码后查看模型。</p><form id="unlock-form" autocomplete="off"><label for="access-key">访问密码或密钥</label><div class="unlock-row"><input id="access-key" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" required><button class="primary" id="unlock" type="submit">解锁预览</button></div><label class="remember-choice"><input id="remember-device" type="checkbox">记住此设备</label></form><p id="auth-status" role="status">等待解锁</p><button id="forget-device" type="button" hidden>忘记此设备</button></section>
 <div id="preview" class="preview-shell" hidden>
 <main class="workbench">
   <section class="operation-bar" aria-label="收放线和线号">
@@ -39,7 +39,7 @@
   </section>
   <section class="stage-card" aria-label="3D 装配">
     <header class="stage-edge">
-      <strong>W15B6 审形</strong><span id="state" role="status">读取装配…</span>
+      <strong>B50 审形</strong><span id="state" role="status">读取装配…</span>
       <div class="stage-tools" role="group" aria-label="预览工具">
         <button type="button" id="view-trigger" data-stage-trigger aria-controls="view-list" aria-expanded="false">视角</button>
         <button type="button" data-stage-trigger aria-controls="parts-rail" aria-expanded="false">零件</button>
@@ -61,7 +61,7 @@
         <div class="parts-rail-head"><strong>零件显示</strong><button type="button" data-dock-close>收起</button></div>
         <div id="assembly-tools">
           <label>分类 <select id="part-category"><option value="assembly">整机</option><option value="drive">传动系统</option><option value="main">主轴</option><option value="pinion">小齿轴</option><option value="worm">麻花轴</option><option value="shell">外壳</option><option value="part">零件</option></select></label>
-          <a id="history-entry" href="./?workspace=history">历史 301 拆装</a>
+          
         </div>
         <label class="check"><input type="checkbox" id="ghost"> 外壳半透</label>
         <div id="part-list"></div>
@@ -81,8 +81,9 @@
     </div>
   </section>
 </main>
-<iframe id="archive-frame" title="历史 301 拆装" hidden></iframe></div>
-<script type="module" src="./app.mjs?v=wave1911cap"></script>
-<script type="module" src="./ui.mjs?v=wave1911cap"></script>
+</div>
+<script type="module" src="./app.mjs?v=loyo15b50"></script>
+<script type="module" src="./ui.mjs?v=loyo15b50"></script>
 </body>
 </html>
+
