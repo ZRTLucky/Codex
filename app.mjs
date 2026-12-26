@@ -39487,7 +39487,7 @@ async function startShowroom(key,pkg,remember,catalog){
  }
  const [layout,first]=await Promise.all([readAsset(entry.layout),readAsset(entry.segments[0])]);
  const obj=JSON.parse(decoder.decode(layout)), w=obj.extras?.waveShowroom;
- requireValue(w?.version==="LOYO15","展示版本已更新，请刷新重试");
+ requireValue(w?.version==="LOYO22","展示版本已更新，请刷新重试");
  requireValue(typeof DecompressionStream==="function","请使用支持 gzip 解压的新版浏览器");
  function view(bytes,i,offset=0){
    const v=obj.bufferViews[i],start=v.byteOffset-offset;
@@ -39528,7 +39528,7 @@ async function startShowroom(key,pkg,remember,catalog){
    if(!logo)return;
    const group=d.createElement("div");group.style.cssText="display:flex;align-items:center;gap:16px";
    logo.replaceWith(group);group.append(logo,lock);
-   lock.style.cssText="height:44px;width:44px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:#435267;font-size:0;grid-template-rows:44px 0;cursor:pointer";
+   lock.style.cssText="height:44px;width:44px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:#dbe4ed;font-size:0;grid-template-rows:44px 0;cursor:pointer";
    lock.querySelector('svg').style.cssText="width:18px;height:18px;display:block";
  },{once:true});
  const q=new URLSearchParams(location.search).get("quality");
@@ -39550,6 +39550,21 @@ async function open(key, pkg, remember) {
   $2("title").textContent = catalog.title;
   $2("note").textContent = catalog.note;
   if (isShowroom) {await startShowroom(key,pkg,remember,catalog);return;}
+  const badge=document.querySelector(".wordmark span");
+  const layout=catalog.models[1]?.layout;
+  if(layout && badge) {
+    decrypt(layout,layout.aad,key,manifestUrl).then(async bytes=>{
+      requireValue(await digest(bytes)===layout.plainSha256);
+      const brand=JSON.parse(decoder.decode(bytes)).extras?.waveShowroom?.brand;
+      if(!brand)return;
+      const img=new Image(22,26);
+      img.alt="御 YU";
+      img.src="data:image/svg+xml;base64,"+brand;
+      await img.decode();
+      badge.replaceChildren(img);
+      badge.removeAttribute("aria-hidden");
+    }).catch(()=>console.warn("产品标记暂不可用"));
+  }
   let linePromise;
   const loadLine = () => linePromise ??= loadModel();
   async function loadModel() {
