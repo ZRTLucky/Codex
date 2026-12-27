@@ -39,7 +39,20 @@ nav{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
 nav button{padding:0 1px}
 .act{margin-top:10px;gap:12px}
 #angle{flex:1;margin:0}
-#degree{width:38px;font-size:14px;text-align:right}
+#degree{width:52px;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+#measures{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-around;width:min(94%,486px);font-size:12px;background:#f9fbfdfa;color:#516276;border-radius:9px;padding:7px 2px;pointer-events:none}
+#measures b{display:block;font-size:14px;color:#15334d;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-height:650px){#measures{display:none}}
+@media(min-width:960px){#measures{left:4%;bottom:47%;transform:none;width:auto;gap:14px;padding:16px;align-items:start;flex-direction:column}}
+#press{min-width:80px}
+.lightbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#ffffffed;padding:4px;box-shadow:0 1px 5px #14356414;border-radius:12px;width:min(94%,486px);font-size:13px}
+.lightbar select{margin:0;max-width:110px;min-width:95px;flex:0 0 auto;font-size:16px;padding:0 4px}
+.lightbar label{white-space:nowrap;color:#3f5972}
+#az{flex:1;min-width:26px;margin:0}
+#link{white-space:nowrap;font-size:14px;padding:0 9px}
+input[type=range]{touch-action:none}
+@media(max-width:350px){.lightbar{gap:4px}.lightbar label{display:none}}
+@media(orientation:landscape) and (max-height:560px){.lightbar{bottom:3px;width:min(98%,420px)}}
 @keyframes enter{from{opacity:0;transform:translateY(5px)}}
 @media(max-width:800px){nav{grid-template-columns:repeat(5,1fr)}.options{padding:9px 3%}.quick{right:3%;gap:5px}.act{margin-top:7px;gap:7px}.act button,.quick button{padding:0 10px}select{max-width:65%}}
 @media(orientation:landscape) and (max-height:560px){header{height:46px}#preview{flex-direction:row}nav{grid-template-columns:repeat(2,1fr)}.options{width:210px;align-self:stretch;overflow:auto;padding:6px}.act{flex-wrap:wrap}#angle{min-width:80px}#state{max-width:30vw}}

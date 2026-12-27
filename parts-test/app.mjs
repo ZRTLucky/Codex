@@ -37934,6 +37934,232 @@ async function modelBytes(entry, key, manifestUrl) {
   return data;
 }
 
+
+// A studio reflection fixed to the inspection camera. Rotate the softboxes without losing the chosen view.
+function setupInspection(model,draw){
+ const mode={value:1},sweep={value:0};
+ const angles=document.getElementById('az'),preset=document.getElementById('lighting');
+ const steel=[0,1,62,72,73,79,80];
+ for(const [index,node] of model.children.entries()){
+  node.traverse(m=>{
+   if(!m.isMesh)return;
+   const mat=m.material;
+   mat.onBeforeCompile=s=>{
+    s.uniforms.uInspect=mode;s.uniforms.uSweep=sweep;
+    s.uniforms.uShell={value:steel.includes(index)?1:0};
+    s.vertexShader=s.vertexShader.replace('#include <normal_pars_vertex>',ShaderChunk.normal_pars_vertex.replace('varying vec3 vNormal;', 'centroid varying vec3 vNormal;'));
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_pars_fragment>',ShaderChunk.normal_pars_fragment.replace('varying vec3 vNormal;', 'centroid varying vec3 vNormal;'));
+    s.fragmentShader='uniform float uInspect; uniform float uSweep; uniform float uShell;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+      if(uInspect>0.5){
+        vec3 N=normalize(normal);
+        vec3 ray=reflect(vec3(0.,0.,-1.),N);
+        float st=sin(uSweep),ct=cos(uSweep);
+        vec3 R=vec3(ray.x,ct*ray.y-st*ray.z,st*ray.y+ct*ray.z);
+        float h=dot(R,normalize(vec3(-.24,1.,.16)));
+        float k=dot(R,normalize(vec3(.95,.27,-.15)));
+        float light=.48+.52*dot(N,normalize(vec3(-.45,.74,.65)));
+        float edge=pow(1.-clamp(N.z,0.,1.),2.4);
+        float key=exp(-pow(abs((h-.33)/.216),2.4));
+        float boxB=exp(-pow(abs((k+.57)/.255),2.4));
+        float rim=exp(-pow(abs((h+.74)/.13),2.0));
+        float fine=exp(-pow(abs((h-.79)/.057),2.0));
+        float panel=.81*key+.32*boxB+.32*rim+.24*fine;
+        vec3 base=diffuseColor.rgb;
+        vec3 composite=base*(.19+.38*light+.10*R.z)+vec3(.009,.014,.026)*(.50+light);
+        vec3 reflection=(vec3(.28,.38,.54)+base*1.35)*panel;
+        vec3 body=composite+reflection+edge*vec3(.055,.075,.095);
+        vec3 lit=.18*min(outgoingLight,vec3(1.1))+body*.93;
+        if(uInspect>1.5){
+          float lobe=.32*exp(-pow(abs((h-.23)/.40),2.5))+.19*exp(-pow(abs((k+.48)/.38),2.6))+.16*rim;
+          lit=.10*min(outgoingLight,vec3(.82)) + mix(vec3(.024,.035,.054),vec3(.31,.39,.5),light*.35+.08*R.z) + vec3(.65,.78,.99)*lobe+.042*edge;
+        }
+        if(uInspect>2.5){
+          float phase=h*6.5;
+          float w=clamp(fwidth(phase)*.58,.014,.16);
+          float band=1.-smoothstep(.145-w,.145+w,abs(fract(phase)-.5));
+          lit=mix(vec3(.026,.046,.078),vec3(.84,.92,1.04),band)+.085*body;
+        }
+        outgoingLight=mix(min(outgoingLight,vec3(.93)),lit,uShell>.5?1.:.60);
+      }
+      #include <opaque_fragment>`);
+   };
+  });
+ }
+ function apply(){
+  mode.value=Number(preset.value);sweep.value=Number(angles.value)*Math.PI/100;angles.disabled=!mode.value;draw()
+ }
+ preset.onchange=apply;angles.oninput=apply;
+ return ()=>{preset.value='1';angles.value=0;apply()}
+}
+
+/* B60 with LH17 P. Insert beside the bundled ResetDrive and Three Matrix4.
+   Parent transform follows LOYO22_A2: X rotation +pi/2, uniform scale 1000.
+   All angles on the public slider are positive. CAD motions use mm and degrees. */
+function createPressDrive(motion, model) {
+  const {roles, samples, worm_axis_mm: worm, resetContact, reengagement} = motion;
+  const pivot = reengagement.pawlPivotLowXY;
+  const origin = motion.input_axis_mm;
+  const main = [-19.24708663545, -10.65596809527, 0];
+  const rad = Math.PI / 180;
+  const limit = -samples[samples.length-1].input_deg;
+  if (limit !== 27 || samples[0].input_deg !== 0 || motion.axis_direction.join() !== "0,0,1" ||
+      model.children.length !== motion.slotLabels.length || String(roles.input) !== "14,15,80") {
+    throw new Error("离合输入与装配不相符");
+  }
+  model.updateWorldMatrix(true,true);
+  const inverse = model.matrixWorld.clone().invert();
+  const groups = {};
+  const claimed = new Set();
+  for (const name of ["input","sleeve","fork","guide","worm","crank","pawl","pinion","yoke","spool"]) {
+    groups[name] = roles[name].map(i => {
+      const node = model.children[i];
+      if (!node || node.userData.slot !== i || node.userData.stepLabel !== motion.slotLabels[i] ||
+          i === 79 || claimed.has(i)) throw new Error("离合装配槽位错误 " + i);
+      claimed.add(i);
+      return {node, base:node.matrixWorld.clone()};
+    });
+  }
+  const temp = new Matrix4(), spin = new Matrix4(), shift = new Matrix4();
+  function move(name, point, degrees, dz=0, dx=0, dy=0) {
+    const [x,y] = point;
+    temp.copy(inverse)
+      .multiply(shift.makeTranslation(x+dx, y+dy, dz))
+      .multiply(spin.makeRotationZ(degrees*rad))
+      .multiply(shift.makeTranslation(-x,-y,0));
+    for (const {node,base} of groups[name]) {
+      node.matrixAutoUpdate = false;
+      node.matrix.multiplyMatrices(temp,base);
+      node.matrixWorldNeedsUpdate = true;
+    }
+  }
+  // The worm is driven two turns per crank revolution. A rotating carrier also
+  // traverses the groove, even with the handle stationary.
+  function guideStation(turns, flip) {
+    const phase = ((2 + 2*turns + flip/360) % 8 + 8) % 8;
+    const u = Math.min(phase,8-phase);
+    const blend = t => t**4*(2.5-3*t+t*t);
+    if (u < .25) return -9.45 + 1.26*blend(u/.25);
+    if (u > 3.75) return 9.45 - 1.26*blend((4-u)/.25);
+    return -9.45 + 5.04*(u-.125);
+  }
+  function sample(degrees,key) {
+    const exact = degrees/limit*(samples.length-1);
+    const i = Math.floor(exact), t = exact-i;
+    return (1-t)*samples[i][key] + t*samples[Math.min(i+1,samples.length-1)][key];
+  }
+  let mechanism, state, returning, turns, spoolDeg, interrupted, anchor;
+  function render(degrees) {
+    const value = key => sample(degrees,key);
+    const q = value("input_deg");
+    const gamma = mechanism.pose.gamma;
+    const pawl = mechanism.pawl();
+    const d = mechanism.drive;
+    let pinionLift = d?.pinionLift ?? value("pinion_lift_301_nominal_mm");
+    let yokeLift = d?.yokeLift ?? value("yoke_lift_301_nominal_mm");
+    // Manual travel can take over before the dog is fully seated. Blend the
+    // remaining axial displacement to the selected endpoint, never over time.
+    if (anchor && !d && degrees > 0 && degrees < limit) {
+      const w = degrees < anchor.degrees ? degrees/anchor.degrees :
+        anchor.degrees < limit ? (limit-degrees)/(limit-anchor.degrees) : 0;
+      pinionLift += w*anchor.pinion;
+      yokeLift += w*anchor.yoke;
+    }
+    const pinionDeg = mechanism.pinionAngle(pinionLift);
+    // The original manual control uses the forward curve. During an interrupted
+    // return retain the actual guide/fork orientation within the two flanks.
+    function flank(front,back,previous) {
+      const lo = value(front), hi = value(back);
+      if (interrupted && state) return Math.max(lo,Math.min(hi,previous));
+      return returning ? hi : lo;
+    }
+    const guideAngle = flank("guide_flip_deg","guide_back_deg",state?.guideAngle);
+    const forkDeg = flank("fork_deg","fork_back_deg",state?.forkDeg);
+    const guideZ = guideStation(turns,guideAngle);
+    move("input",origin,q);
+    move("sleeve",worm,guideAngle);
+    move("fork",worm,forkDeg);
+    move("guide",worm,guideAngle,guideZ);
+    move("worm",worm,-720*turns);
+    move("crank",main,gamma);
+    move("pawl",pivot,pawl.angle,0,pawl.x-pivot[0],pawl.y-pivot[1]);
+    move("pinion",origin,pinionDeg,pinionLift);
+    move("yoke",origin,0,yokeLift);
+    move("spool",origin,spoolDeg);
+    model.updateMatrixWorld(true);
+    if (degrees === 0 || degrees === limit) { interrupted = false; anchor = null; }
+    state = {degrees,returning,seated: degrees === 0 && !d, q,gamma,guideAngle,guideZ,
+      forkDeg,wormDeg:-720*turns,pinionLift,yokeLift,pinionDeg,spoolDeg,pawl,
+      event:mechanism.pose.event,engaged:d?.engaged ?? pinionLift < motion.dogClearanceLiftMm};
+    return state;
+  }
+  function reset() {
+    mechanism = new ResetDrive(resetContact);
+    anchor = null;
+    turns = spoolDeg = 0;
+    returning = interrupted = false;
+    return render(0);
+  }
+  function cancelReturn() {
+    returning = false;
+    // Keep the live coupling when paused. A following startReturn can resume it.
+    state = {...state,returning:false};
+    return state;
+  }
+  function set(degrees) {
+    if (!Number.isFinite(degrees)) throw new TypeError("按压角必须为有限数值");
+    degrees = Math.max(0,Math.min(limit,degrees));
+    if (returning) cancelReturn();
+    if (mechanism.drive) {
+      if (degrees === state.degrees && degrees > 0) return state;
+      anchor = {degrees:state.degrees,
+        pinion:state.pinionLift-sample(state.degrees,"pinion_lift_301_nominal_mm"),
+        yoke:state.yokeLift-sample(state.degrees,"yoke_lift_301_nominal_mm")};
+      mechanism.finish();
+      interrupted = true;
+    }
+    const q = sample(degrees,"input_deg");
+    if (interrupted) {
+      // Continue from the actual pawl tooth, not a freshly seated low stop.
+      const before = mechanism.pose;
+      const held = mechanism.contact.advancePlate(before,q);
+      mechanism.pose = degrees === 0 ? mechanism.contact.initial(before.gamma) :
+        held.blocked ? mechanism.contact.advanceFreePlate(held,q) : held;
+      mechanism.lastCommand = q;
+      turns += (mechanism.pose.gamma-before.gamma)/360;
+    } else {
+      turns += mechanism.setPlate(q);
+    }
+    return render(degrees);
+  }
+  function startReturn() {
+    if (returning || state.seated || (!mechanism.drive && state.degrees < limit)) return state;
+    if (!mechanism.drive) {
+      mechanism.start(spoolDeg);
+      interrupted = state.degrees < limit;
+    }
+    returning = true;
+    state = {...state,returning:true,seated:false};
+    return state;
+  }
+  function stepReturn(seconds) {
+    if (!returning) return state;
+    if (!Number.isFinite(seconds)) throw new TypeError("回位时间必须为有限秒数");
+    seconds = Math.min(.05,Math.max(0,seconds));
+    if (!seconds) return state;
+    const delta = mechanism.step(36*seconds,seconds);
+    turns += delta.handleTurns;
+    spoolDeg += delta.otherSpoolDegrees - 360*delta.drivenTurns;
+    if (delta.seated) {
+      mechanism.finish();
+      returning = interrupted = false;
+      return render(0);
+    }
+    return render(Math.max(0,Math.min(limit,Math.abs(mechanism.pose.q))));
+  }
+  reset();
+  return {set,reset,startReturn,stepReturn,cancelReturn,get state(){return state;}};
+}
+
 let scene,model;
 async function open(key,pkg,remember) {
  const {manifest,manifestUrl}=pkg;
@@ -37973,6 +38199,7 @@ function stagingViewer(motion){
  let frame=0,pose='body',span=[97,87],fullSilver=false,filter=null;
  function draw(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;renderer.render(scene,cam)})}
  ctrl.addEventListener('change',draw);
+ const resetLighting=setupInspection(model,draw);
  function fit(){
   const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
   const size=Math.max(span[0]/w,span[1]/h);
@@ -37990,6 +38217,7 @@ function stagingViewer(motion){
   back:[[3,-5,15.6],[1,0,0],95,84],
   upper:[[-11.4,2,11.2],[1,1.165,.6],104,101],
   button:[[21,0,0],[1,.54,.26],51,49],
+  link:[[-6,0,6],[.22,.64,1],77,85],
   ...closeViews
  };
  function point(v){return new Vector3(...v)}
@@ -38001,7 +38229,8 @@ function stagingViewer(motion){
  }
  function reportView(){
   const count=slots.filter(n=>n.visible).length;
-  el('state').textContent=filter!==null?parts.get(filter):'显示 '+count+' 件'+(count===71?' · 隐藏摇臂组等':'');
+  el('measures').hidden=pose!=='link'||filter!==null;
+  el('state').textContent=filter!==null?parts.get(filter):pose==='link'?phaseLabel():'显示 '+count+' 件'+(count===71?' · 隐藏摇臂组等':'');
   document.querySelectorAll('[data-pose]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pose===pose&&filter===null)));
   for(const row of el('list').children){const k=Number(row.dataset.slot);row.querySelector('input').checked=slots[k].visible;row.querySelector('button').textContent=filter===k?'返回':'单看'}
   draw()
@@ -38009,8 +38238,9 @@ function stagingViewer(motion){
  function showPose(id){
   pose=id;filter=null;
   const close=id in closeViews;
-  slots.forEach((n,i)=>n.visible=close?(i===62||(id!=='a4'&&i===1)):id==='whole'||!handle.includes(i));
-  position(opts[id]);reportView();panel(false)
+  const exposed=[8,9,11,12,14,15,16,39,40,41,42,43,45,46,49,50,51,52,53,58,61,65,71,79,80];
+  slots.forEach((n,i)=>n.visible=id==='link'?exposed.includes(i):close?(i===62||(id!=='a4'&&i===1)):id==='whole'||!handle.includes(i));
+  repaint();position(opts[id]);reportView();panel(false)
  }
  let saved;
  function single(k){
@@ -38040,22 +38270,74 @@ function stagingViewer(motion){
  document.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
  el('showall').onclick=()=>showPose('whole');
  for(const b of document.querySelectorAll('[data-pose]'))b.onclick=()=>showPose(b.dataset.pose);
- model.updateWorldMatrix(true,true);
- const inv=model.matrixWorld.clone().invert(),base=motion.roles.input.map(i=>[slots[i],slots[i].matrixWorld.clone()]);
- function actuate(value){
-  const rot=new Matrix4().makeRotationZ(-value*Math.PI/180);
-  for(const [node,initial] of base){node.matrixAutoUpdate=false;node.matrix.copy(inv).multiply(rot).multiply(initial);node.matrixWorldNeedsUpdate=true}
-  el('angle').value=value;el('degree').value=(value?'−':'')+value+'°';el('press').textContent=value===27?'抬起':'按到底';draw()
+ const drive=createPressDrive(motion,model);
+ let action=0,run='idle';
+ const quick=matchMedia('(prefers-reduced-motion: reduce)');
+ const readback=el('stage').dataset;
+ function phaseLabel(){
+  const s=drive.state;
+  return run==='down'?'离合下压中':run==='up'?'摇臂带动复位':s.seated?'收线位 · 已接合':s.degrees===27?'满按位 · 已分离':'手动行程'
  }
- function demonstrate(value){if(!slots[80].visible)showPose('button');actuate(value)}
- el('angle').oninput=e=>demonstrate(+e.target.value);
- el('press').onclick=()=>demonstrate(+el('angle').value===27?0:27);
- const finishes=new Map();for(const k of used)slots[k].traverse(m=>{if(m.isMesh)finishes.set(m.material,m.material.color.clone())});
- function tone(v){fullSilver=v;for(const [m,c] of finishes)v?m.color.setHex(0x9ca6b3):m.color.copy(c);el('tone').setAttribute('aria-pressed',String(v));draw()}
+ function label(){
+  const s=drive.state,deg=Math.round(10*s.degrees)/10;
+  el('angle').value=deg;el('degree').value=(deg?'−':'')+deg+'°';
+  el('press').textContent=run==='down'?'下压中':run==='up'?'复位中':s.degrees===27?'抬起':'按到底';
+  el('press').disabled=run!=='idle';
+  if(!el('measures').hidden)el('state').textContent=phaseLabel();
+  // Inspect the part transforms after the drive sent the new pose to Three.
+  const inv=new Matrix4().copy(model.matrixWorld).invert();
+  const e=i=>new Matrix4().multiplyMatrices(slots[i].matrixWorld,inv).elements;
+  const turn=i=>{const M=e(i);return Math.atan2(M[1],M[0])*180/Math.PI};
+  const guide=turn(49),lift=e(9)[14],yoke=e(11)[14];
+  el('guide-out').textContent=guide.toFixed(2)+'°';el('pinion-out').textContent=lift.toFixed(2)+' mm';el('yoke-out').textContent=yoke.toFixed(2)+' mm';
+  readback.phase=run;readback.seated=String(s.seated);
+  readback.positions=JSON.stringify({input:turn(80),plate:turn(14),cam:turn(15),pad:turn(79),guide,guideZ:e(49)[14],sleeve:turn(39),fork:turn(53),lift,yoke,crank:turn(30),worm:turn(40),spool:turn(8),pawl:turn(45)});
+  draw()
+ }
+ function showAction(){
+  if(!slots[80].visible&&!slots[49].visible&&!slots[9].visible&&!slots[11].visible)showPose('link')
+ }
+ function stopAction(){cancelAnimationFrame(action);action=0;run='idle'}
+ el('angle').oninput=e=>{const v=+e.target.value;stopAction();showAction();drive.set(v);label()};
+ el('press').onclick=()=>{
+  if(run!=='idle')return;
+  showAction();
+  const start=drive.state.degrees;
+  run=start===27?'up':'down';
+  if(run==='up')drive.startReturn();
+  let t0=performance.now(),last=t0,elapsed=0;
+  function step(t){
+   if(run==='idle')return;
+   const dt=Math.max(0,Math.min(.12,(t-last)/1000));last=Math.max(t,last);
+   if(run==='down'){
+    const p=quick.matches?1:Math.min(1,Math.max(0,(t-t0)/(740*(1-start/27))));
+    drive.set(p===1?27:start+(27-start)*p*p*(3-2*p));
+    if(p===1)run='idle'
+   }else{
+    elapsed+=quick.matches?8:dt;
+    while(drive.state.returning&&elapsed>=1/60){drive.stepReturn(1/60);elapsed-=1/60}
+    if(!drive.state.returning)run='idle'
+   }
+   label();
+   if(run!=='idle')action=requestAnimationFrame(step)
+  }
+  label();action=requestAnimationFrame(step)
+ };
+ const finishes=[];
+ const chain={9:0xe4ae5d,12:0xe4ae5d,11:0x21887f,14:0x396da8,15:0x2372b5,39:0x4479ac,45:0xaf783a,46:0xb8884a,49:0x269f9b,53:0xc6883c,80:0x315681};
+ slots.forEach((n,i)=>n.traverse(m=>{if(m.isMesh)finishes.push([m.material,m.material.color.clone(),i])}));
+ function repaint(){
+  for(const [m,c,i]of finishes){
+    if(fullSilver&&used.includes(i))m.color.setHex(0x9ca6b3);
+    else if(pose==='link'&&chain[i])m.color.setHex(chain[i]);
+    else m.color.copy(c)
+  }
+ }
+ function tone(v){fullSilver=v;repaint();el('tone').setAttribute('aria-pressed',String(v));draw()}
  el('tone').onclick=()=>tone(!fullSilver);
- el('reset').onclick=()=>{actuate(0);tone(false);showPose('body')};
+ el('reset').onclick=()=>{stopAction();drive.reset();label();tone(false);resetLighting();showPose('body')};
  new ResizeObserver(fit).observe(box);
- list();showPose('body');actuate(0)
+ list();showPose('body');label()
 }
 
 let pendingPackage;
