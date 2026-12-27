@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "packageId": "1b6e3b00d647e090664af236ac21f48c",
+  "catalog": {
+    "path": "data/86eee03c5fa7f873b093755e6b5e9cd7bd59d1ffa85c732e767f97e75f7fee5c.enc",
+    "bytes": 3881,
+    "sha256": "86eee03c5fa7f873b093755e6b5e9cd7bd59d1ffa85c732e767f97e75f7fee5c"
+  },
+  "passwordUnlock": {
+    "version": 1,
+    "kdf": "PBKDF2-SHA256",
+    "iterations": 600000,
+    "salt": "f4gaCc6HrLjvkIN4mymw3Q",
+    "wrappedKey": "UlBWMYvdBt5IqUM5qGdu7Ty8Hsz-WEkf2XeX7NIxSyz-TBFyCeoyTcTx5PQ1l9odjuMqGTdJer5iSC0UHHXskA"
+  }
+}
