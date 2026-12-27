@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>御 · 零件测试预览暂存</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css?v=6017">
+<script src="./app.mjs?v=6017" type="module"></script>
+</head>
+<body>
+<header><span class="word">御</span><strong>零件测试预览</strong><span class="tag">暂存</span><button hidden id="lock-preview">锁定</button></header>
+<main id="gate">
+<h1>查看试装</h1>
+<p>使用原预览密码解锁，支持在手机上旋转和缩放。</p>
+<form id="unlock-form"><label for="access-key">访问密码</label><div class="row"><input id="access-key" type="password" autocomplete="current-password" autocapitalize="none" required><button class="primary" id="unlock">解锁预览</button></div>
+<label class="remember"><input id="remember-device" type="checkbox">记住此设备</label></form>
+<p id="auth-status" role="status">等待解锁</p><button id="forget-device" hidden>忘记此设备</button>
+</main>
+<main id="preview" hidden>
+<section id="stage">
+<div id="viewport"></div>
+<div class="caption"><strong>B60 × LH17 P</strong><span id="state" role="status"></span></div>
+<div class="quick"><button id="reset">复位</button><button id="parts" aria-controls="panel" aria-expanded="false">零件</button></div>
+<aside id="panel" hidden><div class="paneltop"><strong>零件显示</strong><button id="close">收起</button></div>
+<div class="row"><select id="category" aria-label="零件分类"><option value="test">本次试装 · 5 件</option><option value="all">全部 · 81 件</option></select><button id="showall">显示全部</button></div>
+<div id="list"></div></aside>
+</section>
+<section class="options">
+<nav id="views" aria-label="审形视角">
+<button data-pose="body">组合</button><button data-pose="whole">整机</button><button data-pose="top">顶视</button><button data-pose="back">后视</button><button data-pose="upper">后 45°</button>
+<button data-pose="a1">轴向</button><button data-pose="a2">前肩</button><button data-pose="a3">后肩</button><button data-pose="a4">并线</button><button data-pose="button">按板</button>
+</nav>
+<div class="act"><button id="press">按到底</button><input type="range" min="0" max="27" step="1" value="0" id="angle" aria-label="按板下压角度"><output for="angle" id="degree">0°</output><button id="tone" aria-pressed="false">银色</button></div>
+</section>
+</main>
+</body></html>
