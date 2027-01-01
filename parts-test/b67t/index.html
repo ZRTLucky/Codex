@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>御 · B67T 尾肩审形</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css?v=67t62654ffd97e808">
+<script src="./app.mjs?v=67t62654ffd97e808" type="module"></script>
+</head>
+<body>
+<header><span class="word">御</span><strong>尾肩审形</strong><span class="tag">B67T</span><button hidden id="lock-preview">锁定</button></header>
+<div id="modebar" hidden role="group" aria-label="审形方式">
+ <button data-mode="turn" aria-pressed="true">转动对照</button>
+ <button data-mode="lights" aria-pressed="false">同步移光</button>
+ <button data-mode="model" aria-pressed="false">自由三维</button>
+</div>
+<section id="gallery" hidden aria-label="同角度对照">
+ <div class="picks" id="turn-choices">
+  <div role="group" aria-label="旧版"><button data-compare="0">B50 原配</button><button data-compare="1">B66 原配</button><button data-compare="2">B66 含框</button></div>
+  <div role="group" aria-label="视角"><button data-go="0">肩面</button><button data-go="41">转角</button><button data-go="80">板尖</button></div>
+ </div>
+ <div class="picks" id="light-choices" hidden>
+  <div role="group" aria-label="特写"><button data-view="circle">圈选</button><button data-view="old">板尖</button><button data-view="flow">肩面</button><button data-view="arc">下缘</button><button data-view="pic1">全貌</button></div>
+  <div role="group" aria-label="光线"><button data-light="1">审形光</button><button data-light="3">反光带</button></div>
+ </div>
+ <div id="duo">
+  <figure><canvas id="old-shot" width="640" height="512" aria-label="对照版"></canvas><figcaption id="old-caption"></figcaption></figure>
+  <figure><canvas id="new-shot" width="640" height="512" aria-label="B67T 与新 U 板"></canvas><figcaption id="new-caption"></figcaption></figure>
+ </div>
+ <div id="sliderbar">
+  <button id="play" class="primary">自动转动</button>
+  <input id="frame-id" type="range" min="0" max="80" value="80" aria-label="对照视角">
+  <output id="readback" for="frame-id"></output><button id="zoom" aria-label="两图同步放大" aria-pressed="false">2×</button><button id="home">复位</button>
+ </div>
+ <div id="hint"></div>
+</section>
+<section id="waitbox" hidden aria-live="polite">
+ <strong id="load-state"></strong><span id="detail-state"></span>
+ <div class="recovery" hidden><button class="primary" id="retry">重新载入</button><button id="back-to-turn">回到对照</button></div>
+</section>
+
+<main id="gate">
+<h1>御 · B67T</h1>
+<p>沿用原预览密码。先加载 4.3 MB 对照，三维整机按需载入。</p>
+<form id="unlock-form"><label for="access-key">访问密码</label><div class="row"><input id="access-key" type="password" autocomplete="current-password" autocapitalize="none" required><button class="primary" id="unlock">解锁预览</button></div>
+<label class="remember"><input id="remember-device" type="checkbox">记住此设备</label></form>
+<p id="auth-status" role="status">等待解锁</p><button id="forget-device" hidden>忘记此设备</button>
+</main>
+<main id="preview" hidden>
+<section id="stage">
+<div id="viewport"></div>
+<div class="caption"><strong>B67T × LH17 P</strong><span id="state" role="status"></span></div>
+<div class="quick"><button id="reset">复位</button><button id="parts" aria-controls="panel" aria-expanded="false">零件</button></div>
+<div id="measures" hidden><span>导线规 <b id="guide-out"></b></span><span>小齿 <b id="pinion-out"></b></span><span>托架 <b id="yoke-out"></b></span></div>
+<div class="lightbar">
+ <select id="lighting" aria-label="打光模式"><option value="1">审形光</option><option value="2">柔光</option><option value="3">反光带</option><option value="0">原光</option></select>
+ <label for="az">移光</label><input id="az" aria-label="移动光带" type="range" min="-100" max="100" value="0">
+ <button data-pose="link" id="link" aria-pressed="false">联动特写</button>
+</div>
+<aside id="panel" hidden><div class="paneltop"><strong>零件显示</strong><button id="close">收起</button></div>
+<div class="row"><select id="category" aria-label="零件分类"><option value="test">本次试装 · 5 件</option><option value="all">全部 · 81 件</option></select><button id="showall">显示全部</button></div>
+<div id="list"></div></aside>
+</section>
+<section class="options">
+<nav id="views" aria-label="审形视角">
+<button data-pose="pic">尾肩</button><button data-pose="tip">板尖</button><button data-pose="corner">转角</button><button data-pose="flow">肩面</button><button data-pose="arc">下缘</button>
+<button data-pose="body">组合</button><button data-pose="whole">整机</button><button data-pose="top">顶视</button><button data-pose="back">后视</button><button data-pose="upper">后 45°</button>
+<button data-pose="a1">轴向</button><button data-pose="a2">前肩</button><button data-pose="a3">后肩</button><button data-pose="a4">并线</button><button data-pose="button">按板</button>
+</nav>
+<div class="act"><button id="press" class="primary">按到底</button><input type="range" min="0" max="27" step="0.1" value="0" id="angle" aria-label="按板下压角度"><output for="angle" id="degree">0°</output><button id="tone" aria-pressed="false">银色</button></div>
+</section>
+</main>
+</body></html>
