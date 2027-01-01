@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>御 · B68 尾肩审形</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css?v=ef7691200880aacea9">
+<script src="./app.mjs?v=ef7691200880aacea9" type="module"></script>
+</head>
+<body>
+<header>
+  <span class="brand">御</span><strong>尾肩审形</strong>
+  <span id="tag">B68</span>
+  <button hidden id="lock-preview" class="subtle">锁定</button>
+</header>
+<main id="gate">
+  <div class="login">
+    <span class="kicker">WAVE &nbsp; / &nbsp; B68</span>
+    <h1>尾肩局部对照</h1>
+    <p>输入原预览密码。先加载齿盖和 U4 面板，约 37.5 MB。切换版本时保留机位和光线。</p>
+    <form id="unlock-form">
+      <label for="access-key">访问密码</label>
+      <input id="access-key" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+      <label class="remember"><input id="remember-device" type="checkbox">记住此设备</label>
+      <button class="primary" id="unlock">解锁预览</button>
+    </form>
+    <p id="auth-status" role="status"></p>
+    <button id="forget-device" class="subtle" hidden>忘记此设备</button>
+  </div>
+</main>
+<main id="preview" hidden>
+  <div class="seg versions" role="group" aria-label="选择齿盖版本">
+    <button data-rev="B68" aria-pressed="true">B68</button>
+    <button data-rev="B66" aria-pressed="false">B66</button>
+    <button data-rev="B67T" aria-pressed="false">B67T</button>
+    <button data-rev="B50" aria-pressed="false">B50</button>
+  </div>
+  <section id="viewport" aria-label="三维对照">
+    <canvas id="model" aria-label="单指旋转，双指缩放或平移"></canvas>
+    <div id="feedback" role="status" hidden><span id="progress"></span><button id="retry" hidden>重试</button></div>
+    <span id="state" role="status"></span>
+    <span id="notice" role="status"></span>
+  </section>
+  <nav aria-label="审形操作">
+    <div class="row primary-tools">
+      <div class="seg" role="group" aria-label="显示零件">
+        <button data-mode="pair" aria-pressed="true">两件</button>
+        <button data-mode="solo" aria-pressed="false">齿盖</button>
+        <button data-mode="frame" aria-pressed="false" id="frame">含中框</button>
+      </div>
+      <div class="angles">
+        <button data-pose="circle">板尖</button>
+        <button data-pose="pic1">来图</button>
+        <button data-pose="whole">整体</button>
+      </div>
+      <select id="preset" aria-label="查看角度"><option value="circle">板尖</option><option value="pic1">来图</option><option value="old">后斜</option><option value="arrow">上肩</option><option value="flow">肩面</option><option value="arc">底坡</option><option value="joint">接缝</option><option value="low">下缘</option><option value="side">正侧</option><option value="top">顶视</option><option value="rear">正后</option><option value="up45">后上 45°</option><option value="whole">整体</option><option value="back">后侧 45°</option></select>
+      <button id="reset" title="恢复所选机位与默认光线">复位</button>
+    </div>
+    <div class="row light-tools">
+      <select aria-label="光照" id="lighting">
+        <option value="1">审形光</option><option value="3">反光带</option>
+        <option value="2">柔光</option><option value="4">银灰光</option><option value="0">原光</option>
+      </select>
+      <label for="az">移光</label>
+      <input id="az" aria-label="移动光带" type="range" min="-100" max="100" value="0">
+      <button id="centerLight" title="只复位灯光位置">归中</button>
+    </div>
+  </nav>
+  <footer><span>拖动旋转 · 双指缩放或平移</span><span>切换版本保留机位和光线</span></footer>
+</main>
+</body>
+</html>
